@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { listAccounts } from "@/services/account.service";
+import { listAccounts, type AccountView } from "@/services/account.service";
 import { listTransactions, type TransactionView } from "@/services/transaction.service";
 
 export type CashFlowPoint = {
@@ -7,6 +7,15 @@ export type CashFlowPoint = {
   income: number;
   expense: number;
 };
+
+export type ExpenseTrendRange = "daily" | "weekly" | "monthly";
+
+export type ExpenseTrendPoint = {
+  label: string;
+  amount: number;
+};
+
+export type ExpenseTrend = Record<ExpenseTrendRange, ExpenseTrendPoint[]>;
 
 export type ExpenseCategorySlice = {
   id: string | null;
@@ -33,12 +42,13 @@ export type DashboardData = {
   monthLabel: string;
   totalBalance: number;
   activeAccounts: number;
+  accounts: AccountView[];
   monthlyIncome: number;
   monthlyExpense: number;
   totalSavings: number;
   cashFlow: CashFlowPoint[];
   expenseByCategory: ExpenseCategorySlice[];
-  budget: BudgetSummaryView | null;
+  expenseTrend: ExpenseTrend;
   recentTransactions: TransactionView[];
 };
 
@@ -53,8 +63,105 @@ const MONTH_LONG = new Intl.DateTimeFormat("id-ID", {
   timeZone: "UTC",
 });
 
+const DAY_MONTH = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "UTC",
+});
+
 function startOfMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month, 1));
+}
+
+function startOfDay(date: Date) {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+}
+
+function addDays(date: Date, days: number) {
+  return new Date(date.getTime() + days * 86_400_000);
+}
+
+type TrendSource = {
+  type: string;
+  amount: bigint;
+  transactionDate: Date;
+};
+
+type TrendBucket = { key: string; label: string; amount: bigint };
+
+function buildExpenseTrend(
+  transactions: TrendSource[],
+  now: Date,
+): ExpenseTrend {
+  const today = startOfDay(now);
+
+  const dayBuckets: TrendBucket[] = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(today, index - 6);
+    return {
+      key: date.toISOString().slice(0, 10),
+      label: DAY_MONTH.format(date),
+      amount: 0n,
+    };
+  });
+
+  const weekStart = addDays(today, -((today.getUTCDay() + 6) % 7));
+  const weekBuckets: TrendBucket[] = Array.from({ length: 8 }, (_, index) => {
+    const date = addDays(weekStart, (index - 7) * 7);
+    return {
+      key: date.toISOString().slice(0, 10),
+      label: DAY_MONTH.format(date),
+      amount: 0n,
+    };
+  });
+
+  const monthBuckets: TrendBucket[] = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(
+      Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - (5 - index), 1),
+    );
+    return {
+      key: `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}`,
+      label: MONTH_SHORT.format(date),
+      amount: 0n,
+    };
+  });
+
+  const dayMap = new Map(dayBuckets.map((bucket) => [bucket.key, bucket]));
+  const weekMap = new Map(weekBuckets.map((bucket) => [bucket.key, bucket]));
+  const monthMap = new Map(monthBuckets.map((bucket) => [bucket.key, bucket]));
+
+  for (const transaction of transactions) {
+    if (transaction.type !== "EXPENSE") continue;
+
+    const date = startOfDay(transaction.transactionDate);
+    const weekKey = addDays(date, -((date.getUTCDay() + 6) % 7))
+      .toISOString()
+      .slice(0, 10);
+
+    const day = dayMap.get(date.toISOString().slice(0, 10));
+    if (day) day.amount += transaction.amount;
+
+    const week = weekMap.get(weekKey);
+    if (week) week.amount += transaction.amount;
+
+    const month = monthMap.get(
+      `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}`,
+    );
+    if (month) month.amount += transaction.amount;
+  }
+
+  const toPoints = (buckets: TrendBucket[]): ExpenseTrendPoint[] =>
+    buckets.map((bucket) => ({
+      label: bucket.label,
+      amount: Number(bucket.amount),
+    }));
+
+  return {
+    daily: toPoints(dayBuckets),
+    weekly: toPoints(weekBuckets),
+    monthly: toPoints(monthBuckets),
+  };
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardData> {
@@ -78,24 +185,9 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   const rangeEnd = months[months.length - 1].end;
   const current = months[months.length - 1];
 
-  const [accounts, budgetRecord, savingsRows, recentTransactions, transactions] =
+  const [accounts, savingsRows, recentTransactions, transactions] =
     await Promise.all([
       listAccounts(userId),
-      prisma.budget.findUnique({
-        where: {
-          userId_year_month: {
-            userId,
-            year: currentYear,
-            month: currentMonth + 1,
-          },
-        },
-        include: {
-          categoryLimits: {
-            where: { category: { is: { isArchived: false } } },
-            include: { category: { select: { id: true, name: true } } },
-          },
-        },
-      }),
       prisma.goalMovement.groupBy({
         by: ["type"],
         where: { goal: { userId } },
@@ -215,55 +307,17 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     totalSavings += row.type === "CONTRIBUTION" ? amount : -amount;
   }
 
-  let budget: BudgetSummaryView | null = null;
-
-  if (budgetRecord && budgetRecord.categoryLimits.length > 0) {
-    const items = budgetRecord.categoryLimits
-      .map((limit) => {
-        const spent = expenseByCategoryId.get(limit.categoryId)?.amount ?? 0n;
-        return {
-          id: limit.categoryId,
-          name: limit.category.name,
-          limit: Number(limit.limitAmount),
-          spent: Number(spent),
-          share:
-            limit.limitAmount > 0n
-              ? Number(spent) / Number(limit.limitAmount)
-              : 0,
-        };
-      })
-      .sort((a, b) => b.share - a.share)
-      .slice(0, 4);
-
-    const totalLimit = budgetRecord.categoryLimits.reduce(
-      (sum, limit) => sum + limit.limitAmount,
-      0n,
-    );
-    const totalSpent = budgetRecord.categoryLimits.reduce(
-      (sum, limit) =>
-        sum + (expenseByCategoryId.get(limit.categoryId)?.amount ?? 0n),
-      0n,
-    );
-
-    budget = {
-      name: budgetRecord.name,
-      totalLimit: Number(totalLimit),
-      totalSpent: Number(totalSpent),
-      share: totalLimit > 0n ? Number(totalSpent) / Number(totalLimit) : 0,
-      items,
-    };
-  }
-
   return {
     monthLabel: MONTH_LONG.format(current.start),
     totalBalance,
     activeAccounts: accounts.filter((account) => !account.isArchived).length,
+    accounts,
     monthlyIncome: Number(currentBucket.income),
     monthlyExpense: Number(currentBucket.expense),
     totalSavings: Number(totalSavings),
     cashFlow,
     expenseByCategory,
-    budget,
+    expenseTrend: buildExpenseTrend(transactions, now),
     recentTransactions,
   };
 }

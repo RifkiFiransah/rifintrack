@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PiggyBank, Plus, TrendingDown, TrendingUp, Wallet } from "lucide-react";
-import { BudgetSummary } from "@/components/charts/budget-summary";
 import { CashFlowChart } from "@/components/charts/cash-flow-chart";
 import { ExpenseBreakdown } from "@/components/charts/expense-breakdown";
+import { ExpenseTrend } from "@/components/charts/expense-trend";
 import { StatCard } from "@/components/ui/stat-card";
+import { AccountBalances } from "@/features/dashboard/account-balances";
 import { RecentTransactions } from "@/features/dashboard/recent-transactions";
 import { getSession } from "@/lib/auth";
 import { formatRupiah } from "@/lib/money";
@@ -92,17 +93,20 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
-        <section className="card p-5">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-text">
-              Ringkasan anggaran
-            </h2>
-            <p className="text-xs text-text-secondary">{data.monthLabel}</p>
-          </div>
-          <BudgetSummary budget={data.budget} />
-        </section>
+      <section className="card p-5">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-text">
+            Tren pengeluaran
+          </h2>
+          <p className="text-xs text-text-secondary">
+            Filter pengeluaran per hari, minggu, atau bulan.
+          </p>
+        </div>
+        <ExpenseTrend data={data.expenseTrend} />
+      </section>
 
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+        <AccountBalances accounts={data.accounts} />
         <RecentTransactions transactions={data.recentTransactions} />
       </div>
     </div>
