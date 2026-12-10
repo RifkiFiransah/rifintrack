@@ -50,22 +50,49 @@ function toView(record: {
   };
 }
 
-async function ensureNotification(
-  userId: string,
-  type: NotificationType,
-  title: string,
-  message: string,
-  since: Date,
-) {
-  const existing = await prisma.notification.findFirst({
-    where: { userId, type, title, createdAt: { gte: since } },
-    select: { id: true },
+type PendingNotification = {
+  type: NotificationType;
+  title: string;
+  message: string;
+  since: Date;
+};
+
+async function saveNotifications(userId: string, pending: PendingNotification[]) {
+  if (pending.length === 0) return;
+
+  const earliest = new Date(Math.min(...pending.map((item) => item.since.getTime())));
+  const existing = await prisma.notification.findMany({
+    where: { userId, createdAt: { gte: earliest } },
+    select: { type: true, title: true, createdAt: true },
   });
 
-  if (existing) return;
+  const existingByKey = new Map<string, Date[]>();
+  for (const item of existing) {
+    const key = `${item.type}|${item.title}`;
+    const timestamps = existingByKey.get(key) ?? [];
+    timestamps.push(item.createdAt);
+    existingByKey.set(key, timestamps);
+  }
 
-  await prisma.notification.create({
-    data: { userId, type, title, message },
+  const seen = new Set<string>();
+  const toCreate = pending.filter((item) => {
+    const key = `${item.type}|${item.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+
+    const timestamps = existingByKey.get(key);
+    return !timestamps?.some((createdAt) => createdAt >= item.since);
+  });
+
+  if (toCreate.length === 0) return;
+
+  await prisma.notification.createMany({
+    data: toCreate.map(({ type, title, message }) => ({
+      userId,
+      type,
+      title,
+      message,
+    })),
   });
 }
 
@@ -73,6 +100,7 @@ export async function syncNotifications(userId: string) {
   const now = new Date();
   const monthStart = utcMonthStart(now);
   const day = utcDay(now);
+  const pending: PendingNotification[] = [];
 
   const budget = await getBudget(userId, now.getFullYear(), now.getMonth() + 1);
   if (budget) {
@@ -80,17 +108,16 @@ export async function syncNotifications(userId: string) {
       if (item.share < 0.8) continue;
 
       const exceeded = item.share > 1;
-      await ensureNotification(
-        userId,
-        exceeded ? "BUDGET_EXCEEDED" : "BUDGET_WARNING",
-        exceeded
+      pending.push({
+        type: exceeded ? "BUDGET_EXCEEDED" : "BUDGET_WARNING",
+        title: exceeded
           ? `Anggaran ${item.categoryName} terlampaui`
           : `Anggaran ${item.categoryName} hampir habis`,
-        `Realisasi ${formatRupiah(item.spent)} dari limit ${formatRupiah(
+        message: `Realisasi ${formatRupiah(item.spent)} dari limit ${formatRupiah(
           item.limit,
         )} (${Math.round(item.share * 100)}%).`,
-        monthStart,
-      );
+        since: monthStart,
+      });
     }
   }
 
@@ -99,25 +126,23 @@ export async function syncNotifications(userId: string) {
     if (goal.targetAmount <= 0) continue;
 
     if (goal.isCompleted) {
-      await ensureNotification(
-        userId,
-        "SAVINGS_PROGRESS",
-        `Tujuan tercapai: ${goal.name}`,
-        `Kamu sudah menabung ${formatRupiah(
+      pending.push({
+        type: "SAVINGS_PROGRESS",
+        title: `Tujuan tercapai: ${goal.name}`,
+        message: `Kamu sudah menabung ${formatRupiah(
           goal.savedAmount,
         )} dari target ${formatRupiah(goal.targetAmount)}.`,
-        monthStart,
-      );
+        since: monthStart,
+      });
     } else if (goal.progress >= 0.8) {
-      await ensureNotification(
-        userId,
-        "SAVINGS_PROGRESS",
-        `Tujuan ${goal.name} hampir tercapai`,
-        `Progres ${Math.round(goal.progress * 100)}% dari target ${formatRupiah(
+      pending.push({
+        type: "SAVINGS_PROGRESS",
+        title: `Tujuan ${goal.name} hampir tercapai`,
+        message: `Progres ${Math.round(goal.progress * 100)}% dari target ${formatRupiah(
           goal.targetAmount,
         )}.`,
-        monthStart,
-      );
+        since: monthStart,
+      });
     }
   }
 
@@ -139,28 +164,29 @@ export async function syncNotifications(userId: string) {
   });
 
   for (const occurrence of due) {
-    await ensureNotification(
-      userId,
-      "RECURRING_REMINDER",
-      `Jatuh tempo: ${occurrence.recurringRule.name}`,
-      `Transaksi ${occurrence.recurringRule.type.toLowerCase()} sebesar ${formatRupiah(
+    pending.push({
+      type: "RECURRING_REMINDER",
+      title: `Jatuh tempo: ${occurrence.recurringRule.name}`,
+      message: `Transaksi ${occurrence.recurringRule.type.toLowerCase()} sebesar ${formatRupiah(
         Number(occurrence.recurringRule.amount),
       )} dijadwalkan pada ${occurrence.scheduledDate
         .toISOString()
         .slice(0, 10)}.`,
-      addDays(day, -7),
-    );
+      since: addDays(day, -7),
+    });
   }
 
   if (now.getDate() <= 3) {
-    await ensureNotification(
-      userId,
-      "SYSTEM",
-      "Evaluasi keuangan bulan lalu",
-      "Buka halaman Laporan untuk membandingkan pemasukan dan pengeluaran bulan lalu.",
-      monthStart,
-    );
+    pending.push({
+      type: "SYSTEM",
+      title: "Evaluasi keuangan bulan lalu",
+      message:
+        "Buka halaman Laporan untuk membandingkan pemasukan dan pengeluaran bulan lalu.",
+      since: monthStart,
+    });
   }
+
+  await saveNotifications(userId, pending);
 }
 
 export async function listNotifications(

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { hash, verify } from "@node-rs/argon2";
 import { SESSION_COOKIE } from "@/lib/constants";
@@ -42,7 +43,7 @@ export async function setSessionCookie(token: string, expiresAt: Date) {
   });
 }
 
-export async function getSession() {
+export const getSession = cache(async () => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -58,7 +59,7 @@ export async function getSession() {
   if (!session.user.isActive) return null;
 
   return session;
-}
+});
 
 export async function requireUser() {
   const session = await getSession();

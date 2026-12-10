@@ -261,7 +261,30 @@ export async function ensureRecurringOccurrences(userId: string) {
     },
   });
 
-  await Promise.all(rules.map(syncRuleOccurrences));
+  if (rules.length === 0) return;
+
+  const latest = await prisma.recurringOccurrence.groupBy({
+    by: ["recurringRuleId"],
+    where: { recurringRuleId: { in: rules.map((rule) => rule.id) } },
+    _max: { scheduledDate: true },
+  });
+
+  const latestByRule = new Map(
+    latest.map((row) => [row.recurringRuleId, row._max.scheduledDate]),
+  );
+
+  const stale = rules.filter((rule) => {
+    const dates = buildSchedule(rule);
+    if (dates.length === 0) return false;
+
+    const expected = dates[dates.length - 1].getTime();
+    const max = latestByRule.get(rule.id);
+    return !max || max.getTime() !== expected;
+  });
+
+  if (stale.length === 0) return;
+
+  await Promise.all(stale.map(syncRuleOccurrences));
 }
 
 async function getRuleView(userId: string, ruleId: string) {

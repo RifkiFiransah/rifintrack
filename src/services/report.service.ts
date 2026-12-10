@@ -292,11 +292,13 @@ export async function getReportData(
           category: { select: { name: true } },
         },
       }),
-      listTransactions(userId, {
-        from: range.start,
-        to: new Date(range.end.getTime() - 1),
-        take: transactionTake,
-      }),
+      transactionTake > 0
+        ? listTransactions(userId, {
+            from: range.start,
+            to: new Date(range.end.getTime() - 1),
+            take: transactionTake,
+          })
+        : Promise.resolve<TransactionView[]>([]),
     ]);
 
   const currentRows = currentSums.map((row) => ({

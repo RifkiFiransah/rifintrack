@@ -54,7 +54,7 @@ export async function getFinancialInsight(
   );
 
   const [report, budget, savings, movements] = await Promise.all([
-    getReportData(userId, "MONTHLY", today),
+    getReportData(userId, "MONTHLY", today, 0),
     getBudget(userId, now.getFullYear(), now.getMonth() + 1),
     listSavings(userId),
     prisma.goalMovement.findMany({
