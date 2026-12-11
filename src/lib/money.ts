@@ -52,3 +52,9 @@ export function formatDate(isoDate: string): string {
   if (!year || !month || !day) return isoDate;
   return `${String(day).padStart(2, "0")} ${MONTHS[month - 1]} ${year}`;
 }
+
+export function formatMonthYear(isoDate: string): string {
+  const [year, month] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month) return isoDate;
+  return `${MONTHS[month - 1]} ${year}`;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatCompactRupiah, formatRupiah } from "@/lib/money";
+import { formatCompactRupiah, formatPercent, formatRupiah } from "@/lib/money";
 import type {
   ExpenseTrend as ExpenseTrendData,
   ExpenseTrendRange,
@@ -10,6 +10,8 @@ import type {
 const WIDTH = 720;
 const HEIGHT = 220;
 const PADDING = { top: 16, right: 16, bottom: 36, left: 64 };
+const TOOLTIP_WIDTH = 168;
+const TOOLTIP_HEIGHT = 58;
 
 const TABS: Array<{ key: ExpenseTrendRange; label: string; hint: string }> = [
   { key: "daily", label: "Harian", hint: "7 hari terakhir" },
@@ -28,8 +30,13 @@ function niceCeil(value: number) {
   return step * magnitude;
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 export function ExpenseTrend({ data }: { data: ExpenseTrendData }) {
   const [range, setRange] = useState<ExpenseTrendRange>("monthly");
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const activeTab = TABS.find((tab) => tab.key === range) ?? TABS[2];
   const points = data[range];
   const total = points.reduce((sum, point) => sum + point.amount, 0);
@@ -44,6 +51,22 @@ export function ExpenseTrend({ data }: { data: ExpenseTrendData }) {
   const y = (value: number) =>
     PADDING.top + plotHeight - (value / scaleMax) * plotHeight;
 
+  const hovered = hoverIndex === null ? null : points[hoverIndex] ?? null;
+  const hoveredBarX = hovered
+    ? PADDING.left + slot * (hoverIndex as number) + (slot - barWidth) / 2
+    : 0;
+  const tooltipX = hovered
+    ? clamp(
+        hoveredBarX + barWidth / 2 - TOOLTIP_WIDTH / 2,
+        PADDING.left,
+        WIDTH - PADDING.right - TOOLTIP_WIDTH,
+      )
+    : 0;
+  const tooltipY = hovered
+    ? Math.max(PADDING.top, y(hovered.amount) - TOOLTIP_HEIGHT - 8)
+    : 0;
+  const hoveredShare = hovered && total > 0 ? hovered.amount / total : 0;
+
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +75,10 @@ export function ExpenseTrend({ data }: { data: ExpenseTrendData }) {
             <button
               key={tab.key}
               type="button"
-              onClick={() => setRange(tab.key)}
+              onClick={() => {
+                setRange(tab.key);
+                setHoverIndex(null);
+              }}
               aria-pressed={range === tab.key}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 range === tab.key
@@ -120,21 +146,73 @@ export function ExpenseTrend({ data }: { data: ExpenseTrendData }) {
                   width={barWidth}
                   height={Math.max(barHeight, 0)}
                   rx={3}
-                  className="fill-danger"
-                >
-                  <title>{`${point.label}: ${formatRupiah(point.amount)}`}</title>
-                </rect>
+                  className={
+                    hoverIndex === index ? "fill-danger/80" : "fill-danger"
+                  }
+                  pointerEvents="none"
+                />
                 <text
                   x={barX + barWidth / 2}
                   y={HEIGHT - 12}
                   textAnchor="middle"
                   className="fill-text-secondary text-[11px]"
+                  pointerEvents="none"
                 >
                   {point.label}
                 </text>
+                <rect
+                  x={PADDING.left + slot * index}
+                  y={PADDING.top}
+                  width={slot}
+                  height={plotHeight}
+                  fill="transparent"
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`${point.label}: ${formatRupiah(point.amount)}`}
+                  onMouseEnter={() => setHoverIndex(index)}
+                  onMouseLeave={() => setHoverIndex(null)}
+                  onFocus={() => setHoverIndex(index)}
+                  onBlur={() => setHoverIndex(null)}
+                />
               </g>
             );
           })}
+
+          {hovered ? (
+            <g pointerEvents="none" aria-hidden="true">
+              <rect
+                x={tooltipX}
+                y={tooltipY}
+                width={TOOLTIP_WIDTH}
+                height={TOOLTIP_HEIGHT}
+                rx={8}
+                className="fill-surface stroke-border"
+                strokeWidth={1}
+              />
+              <text
+                x={tooltipX + 10}
+                y={tooltipY + 19}
+                className="fill-text text-[11px] font-semibold"
+              >
+                {hovered.label}
+              </text>
+              <text
+                x={tooltipX + 10}
+                y={tooltipY + 38}
+                className="fill-danger text-[11px] font-semibold"
+              >
+                {formatRupiah(hovered.amount)}
+              </text>
+              <text
+                x={TOOLTIP_WIDTH + tooltipX - 10}
+                y={tooltipY + 55}
+                textAnchor="end"
+                className="fill-text-secondary text-[10px]"
+              >
+                {formatPercent(hoveredShare)} dari total
+              </text>
+            </g>
+          ) : null}
         </svg>
       )}
     </div>

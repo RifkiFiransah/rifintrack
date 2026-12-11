@@ -6,6 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import {
+  DATE_FILTER_LABELS,
+  DATE_FILTER_MODES,
+  describeDateFilter,
+  type DateFilter,
+  type DateFilterMode,
+} from "@/lib/date-range";
 import { formatDate, formatRupiah, parseRupiahInput } from "@/lib/money";
 import {
   createIdempotencyKey,
@@ -32,11 +39,13 @@ export function TransactionManager({
   categories,
   transactions,
   today,
+  dateFilter,
 }: {
   accounts: AccountView[];
   categories: CategoryView[];
   transactions: TransactionView[];
   today: string;
+  dateFilter: DateFilter;
 }) {
   const router = useRouter();
   const [type, setType] = useState<FormType>("EXPENSE");
@@ -45,6 +54,7 @@ export function TransactionManager({
   const [pending, setPending] = useState(false);
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<FilterType>("ALL");
+  const [periodMode, setPeriodMode] = useState<DateFilterMode>(dateFilter.mode);
 
   const activeAccounts = accounts.filter((account) => !account.isArchived);
   const formCategories = categories.filter(
@@ -289,6 +299,79 @@ export function TransactionManager({
       </form>
 
       <div className="space-y-4">
+        <form
+          action="/transactions"
+          method="get"
+          className="flex flex-wrap items-end gap-3 card p-5"
+        >
+          <div className="space-y-1.5">
+            <label htmlFor="tx-period" className="block text-sm font-medium text-text">
+              Periode
+            </label>
+            <Select
+              id="tx-period"
+              name="period"
+              value={periodMode}
+              onChange={(event) =>
+                setPeriodMode(event.target.value as DateFilterMode)
+              }
+              className="w-44"
+            >
+              {DATE_FILTER_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {DATE_FILTER_LABELS[mode]}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          {periodMode === "CUSTOM" ? (
+            <>
+              <div className="space-y-1.5">
+                <label htmlFor="tx-from" className="block text-sm font-medium text-text">
+                  Dari tanggal
+                </label>
+                <Input
+                  id="tx-from"
+                  name="from"
+                  type="date"
+                  defaultValue={dateFilter.from ?? ""}
+                  className="w-44"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="tx-to" className="block text-sm font-medium text-text">
+                  Sampai tanggal
+                </label>
+                <Input
+                  id="tx-to"
+                  name="to"
+                  type="date"
+                  defaultValue={dateFilter.to ?? ""}
+                  className="w-44"
+                />
+              </div>
+            </>
+          ) : periodMode === "ALL" ? null : (
+            <div className="space-y-1.5">
+              <label htmlFor="tx-period-date" className="block text-sm font-medium text-text">
+                Tanggal acuan
+              </label>
+              <Input
+                id="tx-period-date"
+                name="date"
+                type="date"
+                defaultValue={dateFilter.anchor}
+                className="w-44"
+              />
+            </div>
+          )}
+
+          <Button type="submit" variant="secondary">
+            Terapkan
+          </Button>
+        </form>
+
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input
             value={search}
@@ -310,9 +393,12 @@ export function TransactionManager({
         </div>
 
         <div className="card">
-          <h2 className="border-b border-border px-6 py-4 text-sm font-semibold text-text">
-            Riwayat transaksi
-          </h2>
+          <div className="border-b border-border px-6 py-4">
+            <h2 className="text-sm font-semibold text-text">Riwayat transaksi</h2>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {describeDateFilter(dateFilter)} • {filtered.length} transaksi
+            </p>
+          </div>
           {filtered.length === 0 ? (
             <p className="px-6 py-8 text-sm text-text-secondary">
               Tidak ada transaksi yang cocok.

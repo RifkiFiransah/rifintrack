@@ -1,9 +1,14 @@
+"use client";
+
+import { useState } from "react";
 import { formatCompactRupiah, formatRupiah } from "@/lib/money";
 import type { CashFlowPoint } from "@/services/dashboard.service";
 
 const WIDTH = 720;
 const HEIGHT = 240;
 const PADDING = { top: 16, right: 16, bottom: 32, left: 64 };
+const TOOLTIP_WIDTH = 180;
+const TOOLTIP_HEIGHT = 74;
 
 function niceCeil(value: number) {
   if (value <= 0) return 1;
@@ -16,6 +21,10 @@ function niceCeil(value: number) {
   return step * magnitude;
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 export function CashFlowChart({
   data,
   ariaLabel = "Grafik arus kas",
@@ -23,6 +32,7 @@ export function CashFlowChart({
   data: CashFlowPoint[];
   ariaLabel?: string;
 }) {
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const hasData = data.some((point) => point.income > 0 || point.expense > 0);
 
   if (!hasData) {
@@ -52,6 +62,31 @@ export function CashFlowChart({
     data.map((point, index) => `${x(index)},${y(point[key])}`).join(" ");
 
   const gridLines = [0, 0.5, 1];
+
+  const bandLeft = (index: number) =>
+    index <= 0
+      ? PADDING.left
+      : (x(index - 1) + x(index)) / 2;
+
+  const bandRight = (index: number) =>
+    index >= data.length - 1
+      ? WIDTH - PADDING.right
+      : (x(index) + x(index + 1)) / 2;
+
+  const hovered = hoverIndex === null ? null : data[hoverIndex];
+  const tooltipX = hovered
+    ? clamp(
+        x(hoverIndex as number) - TOOLTIP_WIDTH / 2,
+        PADDING.left,
+        WIDTH - PADDING.right - TOOLTIP_WIDTH,
+      )
+    : 0;
+  const tooltipY = hovered
+    ? Math.max(
+        PADDING.top,
+        Math.min(y(hovered.income), y(hovered.expense)) - TOOLTIP_HEIGHT - 10,
+      )
+    : 0;
 
   return (
     <div>
@@ -114,34 +149,97 @@ export function CashFlowChart({
           strokeLinecap="round"
         />
 
+        {hovered ? (
+          <line
+            x1={x(hoverIndex as number)}
+            x2={x(hoverIndex as number)}
+            y1={PADDING.top}
+            y2={PADDING.top + plotHeight}
+            className="stroke-border-strong"
+            strokeWidth={1}
+            strokeDasharray="4 4"
+            pointerEvents="none"
+          />
+        ) : null}
+
         {data.map((point, index) => (
           <g key={`${point.label}-${index}`}>
             <circle
               cx={x(index)}
               cy={y(point.income)}
-              r={3.5}
+              r={hoverIndex === index ? 5 : 3.5}
               className="fill-success"
-            >
-              <title>{`${point.label} pemasukan: ${formatRupiah(point.income)}`}</title>
-            </circle>
+              pointerEvents="none"
+            />
             <circle
               cx={x(index)}
               cy={y(point.expense)}
-              r={3.5}
+              r={hoverIndex === index ? 5 : 3.5}
               className="fill-danger"
-            >
-              <title>{`${point.label} pengeluaran: ${formatRupiah(point.expense)}`}</title>
-            </circle>
+              pointerEvents="none"
+            />
             <text
               x={x(index)}
               y={HEIGHT - 10}
               textAnchor="middle"
               className="fill-text-secondary text-[11px]"
+              pointerEvents="none"
             >
               {point.label}
             </text>
+            <rect
+              x={bandLeft(index)}
+              y={PADDING.top}
+              width={bandRight(index) - bandLeft(index)}
+              height={plotHeight}
+              fill="transparent"
+              tabIndex={0}
+              role="img"
+              aria-label={`${point.label}: pemasukan ${formatRupiah(
+                point.income,
+              )}, pengeluaran ${formatRupiah(point.expense)}`}
+              onMouseEnter={() => setHoverIndex(index)}
+              onMouseLeave={() => setHoverIndex(null)}
+              onFocus={() => setHoverIndex(index)}
+              onBlur={() => setHoverIndex(null)}
+            />
           </g>
         ))}
+
+        {hovered ? (
+          <g pointerEvents="none" aria-hidden="true">
+            <rect
+              x={tooltipX}
+              y={tooltipY}
+              width={TOOLTIP_WIDTH}
+              height={TOOLTIP_HEIGHT}
+              rx={8}
+              className="fill-surface stroke-border"
+              strokeWidth={1}
+            />
+            <text
+              x={tooltipX + 10}
+              y={tooltipY + 19}
+              className="fill-text text-[11px] font-semibold"
+            >
+              {hovered.label}
+            </text>
+            <text
+              x={tooltipX + 10}
+              y={tooltipY + 38}
+              className="fill-success text-[10px]"
+            >
+              Pemasukan: {formatRupiah(hovered.income)}
+            </text>
+            <text
+              x={tooltipX + 10}
+              y={tooltipY + 55}
+              className="fill-danger text-[10px]"
+            >
+              Pengeluaran: {formatRupiah(hovered.expense)}
+            </text>
+          </g>
+        ) : null}
       </svg>
     </div>
   );
