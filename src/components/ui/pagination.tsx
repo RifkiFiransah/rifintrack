@@ -2,7 +2,6 @@
 
 import { Children, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export const DEFAULT_PAGE_SIZE = 8;
 
@@ -55,29 +54,27 @@ export function Pagination({
         Menampilkan {from}–{to} dari {total}
       </span>
       <div className="flex items-center gap-2">
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          className="h-8 w-8 px-0"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-text shadow-sm transition hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Halaman sebelumnya"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </Button>
+          <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
         <span className="min-w-24 text-center font-medium text-text">
           Halaman {page} dari {pageCount}
         </span>
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          className="h-8 w-8 px-0"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-text shadow-sm transition hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Halaman berikutnya"
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </Button>
+          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

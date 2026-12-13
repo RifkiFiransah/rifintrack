@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import {
   DATE_FILTER_LABELS,
   DATE_FILTER_MODES,
+  dateFilterInputValue,
   describeDateFilter,
   type DateFilter,
   type DateFilterMode,
@@ -55,9 +56,13 @@ export function TransactionManager({
   const [pending, setPending] = useState(false);
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<FilterType>("ALL");
+  const [filterCategory, setFilterCategory] = useState("ALL");
   const [periodMode, setPeriodMode] = useState<DateFilterMode>(dateFilter.mode);
 
   const activeAccounts = accounts.filter((account) => !account.isArchived);
+  const filterCategories = categories
+    .filter((category) => !category.isArchived)
+    .sort((a, b) => a.name.localeCompare(b.name, "id"));
   const formCategories = categories.filter(
     (category) => category.type === type && !category.isArchived,
   );
@@ -145,6 +150,9 @@ export function TransactionManager({
 
   const filtered = transactions.filter((transaction) => {
     if (filterType !== "ALL" && transaction.type !== filterType) return false;
+    if (filterCategory !== "ALL" && transaction.categoryId !== filterCategory) {
+      return false;
+    }
     const query = search.trim().toLowerCase();
     if (!query) return true;
 
@@ -158,6 +166,17 @@ export function TransactionManager({
       .filter((value): value is string => Boolean(value))
       .some((value) => value.toLowerCase().includes(query));
   });
+
+  const totals = filtered.reduce(
+    (acc, transaction) => {
+      if (transaction.status === "VOIDED") return acc;
+      if (transaction.type === "INCOME") acc.income += transaction.amount;
+      if (transaction.type === "EXPENSE") acc.expense += transaction.amount;
+      return acc;
+    },
+    { income: 0, expense: 0 },
+  );
+  const netTotal = totals.income - totals.expense;
 
   const pagination = usePagination(filtered, 10);
 
@@ -357,16 +376,36 @@ export function TransactionManager({
             </>
           ) : periodMode === "ALL" ? null : (
             <div className="space-y-1.5">
-              <label htmlFor="tx-period-date" className="block text-sm font-medium text-text">
-                Tanggal acuan
+              <label
+                htmlFor="tx-period-date"
+                className="block text-sm font-medium text-text"
+              >
+                {periodMode === "DAY"
+                  ? "Tanggal"
+                  : periodMode === "MONTH"
+                    ? "Bulan"
+                    : "Tahun"}
               </label>
-              <Input
-                id="tx-period-date"
-                name="date"
-                type="date"
-                defaultValue={dateFilter.anchor}
-                className="w-44"
-              />
+              {periodMode === "YEAR" ? (
+                <Input
+                  id="tx-period-date"
+                  name="date"
+                  type="number"
+                  min={2000}
+                  max={2100}
+                  step={1}
+                  defaultValue={dateFilterInputValue(dateFilter)}
+                  className="w-44"
+                />
+              ) : (
+                <Input
+                  id="tx-period-date"
+                  name="date"
+                  type={periodMode === "MONTH" ? "month" : "date"}
+                  defaultValue={dateFilterInputValue(dateFilter)}
+                  className="w-44"
+                />
+              )}
             </div>
           )}
 
@@ -383,6 +422,32 @@ export function TransactionManager({
             aria-label="Cari transaksi"
           />
           <Select
+            value={filterCategory}
+            onChange={(event) => setFilterCategory(event.target.value)}
+            aria-label="Filter kategori"
+            className="sm:w-48"
+          >
+            <option value="ALL">Semua kategori</option>
+            <optgroup label="Pemasukan">
+              {filterCategories
+                .filter((category) => category.type === "INCOME")
+                .map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="Pengeluaran">
+              {filterCategories
+                .filter((category) => category.type === "EXPENSE")
+                .map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+            </optgroup>
+          </Select>
+          <Select
             value={filterType}
             onChange={(event) => setFilterType(event.target.value as FilterType)}
             aria-label="Filter tipe"
@@ -393,6 +458,41 @@ export function TransactionManager({
             <option value="EXPENSE">Pengeluaran</option>
             <option value="TRANSFER">Transfer</option>
           </Select>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="card px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              Pemasukan
+            </p>
+            <p className="mt-1 truncate text-base font-bold text-success-text">
+              {formatRupiah(totals.income)}
+            </p>
+          </div>
+          <div className="card px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              Pengeluaran
+            </p>
+            <p className="mt-1 truncate text-base font-bold text-danger">
+              {formatRupiah(totals.expense)}
+            </p>
+          </div>
+          <div className="card px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              Selisih
+            </p>
+            <p
+              className={`mt-1 truncate text-base font-bold ${
+                netTotal > 0
+                  ? "text-success-text"
+                  : netTotal < 0
+                    ? "text-danger"
+                    : "text-text"
+              }`}
+            >
+              {formatRupiah(netTotal)}
+            </p>
+          </div>
         </div>
 
         <div className="card">

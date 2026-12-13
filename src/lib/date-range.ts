@@ -67,12 +67,26 @@ function parseIsoDate(value?: string | null): Date | null {
   return parsed;
 }
 
+function parseAnchor(mode: DateFilterMode, value?: string | null): Date | null {
+  if (!value) return null;
+
+  if (mode === "MONTH" && /^\d{4}-\d{2}$/.test(value)) {
+    return parseIsoDate(`${value}-01`);
+  }
+
+  if (mode === "YEAR" && /^\d{4}$/.test(value)) {
+    return parseIsoDate(`${value}-01-01`);
+  }
+
+  return parseIsoDate(value);
+}
+
 export function resolveDateFilter(params: DateFilterParams): DateFilter {
   const mode = DATE_FILTER_MODES.includes(params.period as DateFilterMode)
     ? (params.period as DateFilterMode)
     : "ALL";
 
-  const anchor = parseIsoDate(params.date) ?? utcToday();
+  const anchor = parseAnchor(mode, params.date) ?? utcToday();
   const from = parseIsoDate(params.from);
   const to = parseIsoDate(params.to);
 
@@ -125,6 +139,12 @@ export function getDateFilterRange(filter: DateFilter): {
   }
 
   return {};
+}
+
+export function dateFilterInputValue(filter: DateFilter): string {
+  if (filter.mode === "MONTH") return filter.anchor.slice(0, 7);
+  if (filter.mode === "YEAR") return filter.anchor.slice(0, 4);
+  return filter.anchor;
 }
 
 export function describeDateFilter(filter: DateFilter): string {
