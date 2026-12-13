@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { PaginatedList } from "@/components/ui/pagination";
 import { StatCard } from "@/components/ui/stat-card";
 import { getSession } from "@/lib/auth";
 import { formatDate, formatPercent, formatRupiah } from "@/lib/money";
@@ -238,7 +239,7 @@ export default async function ReportsPage({
               Tidak ada transaksi pada periode ini.
             </p>
           ) : (
-            <ul className="divide-y divide-border">
+            <PaginatedList listClassName="divide-y divide-border">
               {report.transactions.map((transaction) => (
                 <li
                   key={transaction.id}
@@ -286,7 +287,7 @@ export default async function ReportsPage({
                   </span>
                 </li>
               ))}
-            </ul>
+            </PaginatedList>
           )}
         </section>
       </div>

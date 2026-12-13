@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import {
   DATE_FILTER_LABELS,
@@ -157,6 +158,8 @@ export function TransactionManager({
       .filter((value): value is string => Boolean(value))
       .some((value) => value.toLowerCase().includes(query));
   });
+
+  const pagination = usePagination(filtered, 10);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
@@ -404,8 +407,9 @@ export function TransactionManager({
               Tidak ada transaksi yang cocok.
             </p>
           ) : (
-            <ul className="divide-y divide-border">
-              {filtered.map((transaction) => {
+            <>
+              <ul className="divide-y divide-border">
+                {pagination.visible.map((transaction) => {
                 const title =
                   transaction.description ||
                   transaction.category?.name ||
@@ -480,8 +484,16 @@ export function TransactionManager({
                     </div>
                   </li>
                 );
-              })}
-            </ul>
+                })}
+              </ul>
+              <Pagination
+                page={pagination.page}
+                pageCount={pagination.pageCount}
+                total={pagination.total}
+                pageSize={10}
+                onPageChange={pagination.goTo}
+              />
+            </>
           )}
         </div>
       </div>

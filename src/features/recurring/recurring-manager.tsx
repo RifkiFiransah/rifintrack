@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
@@ -70,6 +71,7 @@ export function RecurringManager({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [busyOccurrence, setBusyOccurrence] = useState<string | null>(null);
+  const rulePagination = usePagination(rules, 4);
 
   const [name, setName] = useState("");
   const [type, setType] = useState<"INCOME" | "EXPENSE" | "TRANSFER">("EXPENSE");
@@ -410,11 +412,12 @@ export function RecurringManager({
             </p>
           </div>
         ) : (
-          rules.map((rule) => (
-            <article
-              key={rule.id}
-              className="card"
-            >
+          <>
+            {rulePagination.visible.map((rule) => (
+              <article
+                key={rule.id}
+                className="card"
+              >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -527,7 +530,15 @@ export function RecurringManager({
                 </ul>
               )}
             </article>
-          ))
+            ))}
+            <Pagination
+              page={rulePagination.page}
+              pageCount={rulePagination.pageCount}
+              total={rulePagination.total}
+              pageSize={4}
+              onPageChange={rulePagination.goTo}
+            />
+          </>
         )}
       </section>
     </div>

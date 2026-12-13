@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { formatPercent, formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { BudgetView } from "@/services/budget.service";
@@ -258,7 +259,7 @@ export function BudgetManager({
               Belum ada limit kategori. Tambahkan limit untuk mulai memantau.
             </p>
           ) : (
-            <ul className="divide-y divide-border">
+            <PaginatedList listClassName="divide-y divide-border">
               {budget.items.map((item) => (
                 <li key={item.categoryId} className="px-6 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -307,7 +308,7 @@ export function BudgetManager({
                   </div>
                 </li>
               ))}
-            </ul>
+            </PaginatedList>
           )}
         </div>
       </div>

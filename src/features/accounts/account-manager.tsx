@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
@@ -153,7 +154,7 @@ export function AccountManager({ accounts }: { accounts: AccountView[] }) {
             Belum ada rekening. Tambahkan rekening pertamamu.
           </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <PaginatedList listClassName="divide-y divide-border">
             {accounts.map((account) => (
               <li
                 key={account.id}
@@ -183,7 +184,7 @@ export function AccountManager({ accounts }: { accounts: AccountView[] }) {
                 </Button>
               </li>
             ))}
-          </ul>
+          </PaginatedList>
         )}
       </div>
     </div>

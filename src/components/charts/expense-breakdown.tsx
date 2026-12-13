@@ -1,3 +1,4 @@
+import { PaginatedList } from "@/components/ui/pagination";
 import { formatPercent, formatRupiah } from "@/lib/money";
 import type { ExpenseCategorySlice } from "@/services/dashboard.service";
 
@@ -19,7 +20,7 @@ export function ExpenseBreakdown({
   const maxAmount = items[0]?.amount || 1;
 
   return (
-    <ul className="space-y-3">
+    <PaginatedList pageSize={6} listClassName="space-y-3">
       {items.map((item) => (
         <li key={item.id ?? item.name}>
           <div className="flex items-center justify-between gap-4 text-sm">
@@ -43,6 +44,6 @@ export function ExpenseBreakdown({
           </div>
         </li>
       ))}
-    </ul>
+    </PaginatedList>
   );
 }

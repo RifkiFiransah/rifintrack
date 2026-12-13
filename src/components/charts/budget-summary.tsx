@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { PaginatedList } from "@/components/ui/pagination";
 import { formatPercent, formatRupiah } from "@/lib/money";
 import type { BudgetSummaryView } from "@/services/dashboard.service";
 
@@ -57,7 +58,11 @@ export function BudgetSummary({ budget }: { budget: BudgetSummaryView | null }) 
         </p>
       </div>
 
-      <ul className="space-y-3 border-t border-border pt-4">
+      <PaginatedList
+        pageSize={5}
+        listClassName="space-y-3"
+        wrapperClassName="border-t border-border pt-4"
+      >
         {budget.items.map((item) => (
           <li key={item.id}>
             <div className="flex items-center justify-between gap-4 text-sm">
@@ -74,7 +79,7 @@ export function BudgetSummary({ budget }: { budget: BudgetSummaryView | null }) 
             </div>
           </li>
         ))}
-      </ul>
+      </PaginatedList>
     </div>
   );
 }

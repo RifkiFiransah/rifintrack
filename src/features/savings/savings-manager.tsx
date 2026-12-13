@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { StatCard } from "@/components/ui/stat-card";
 import { formatDate, formatPercent, formatRupiah, parseRupiahInput } from "@/lib/money";
@@ -30,6 +31,7 @@ export function SavingsManager({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const goalPagination = usePagination(goals, 4);
 
   async function request(path: string, init: RequestInit) {
     setError(null);
@@ -279,7 +281,8 @@ export function SavingsManager({
               </p>
             </div>
           ) : (
-            goals.map((goal) => {
+            <>
+              {goalPagination.visible.map((goal) => {
               const percent = Math.max(0, goal.progress);
               const barWidth = Math.min(100, percent * 100);
 
@@ -392,7 +395,15 @@ export function SavingsManager({
                   </div>
                 </div>
               );
-            })
+              })}
+              <Pagination
+                page={goalPagination.page}
+                pageCount={goalPagination.pageCount}
+                total={goalPagination.total}
+                pageSize={4}
+                onPageChange={goalPagination.goTo}
+              />
+            </>
           )}
         </div>
       </div>

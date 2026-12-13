@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaginatedList } from "@/components/ui/pagination";
 import { formatRupiah } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
 
@@ -61,7 +62,7 @@ export function AccountBalances({ accounts }: { accounts: AccountView[] }) {
               {formatRupiah(total)}
             </span>
           </div>
-          <ul className="divide-y divide-border">
+          <PaginatedList pageSize={5} listClassName="divide-y divide-border">
             {active.map((account) => (
               <li
                 key={account.id}
@@ -93,7 +94,7 @@ export function AccountBalances({ accounts }: { accounts: AccountView[] }) {
                 </span>
               </li>
             ))}
-          </ul>
+          </PaginatedList>
         </>
       )}
     </div>

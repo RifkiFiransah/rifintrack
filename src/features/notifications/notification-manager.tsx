@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaginatedList } from "@/components/ui/pagination";
 import type { NotificationView } from "@/services/notification.service";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -115,7 +116,10 @@ export function NotificationManager({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden card">
+        <PaginatedList
+          wrapperClassName="card overflow-hidden"
+          listClassName="divide-y divide-border"
+        >
           {notifications.map((notification) => (
             <li
               key={notification.id}
@@ -159,7 +163,7 @@ export function NotificationManager({
               )}
             </li>
           ))}
-        </ul>
+        </PaginatedList>
       )}
     </div>
   );
