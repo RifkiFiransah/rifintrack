@@ -149,59 +149,6 @@ Buka `http://localhost:3000`.
 | `npm run db:validate` | Validasi schema Prisma.                        |
 | `npm run db:format`   | Rapikan format schema Prisma.                  |
 
-## Halaman
-
-| Route            | Fungsi                                                                                        |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| `/dashboard`     | KPI saldo, pemasukan, pengeluaran, tabungan, arus kas, kategori, anggaran, transaksi terbaru. |
-| `/transactions`  | Catat, cari, filter, dan void transaksi.                                                      |
-| `/accounts`      | Kelola rekening, saldo awal, arsip.                                                           |
-| `/categories`    | Kelola kategori pemasukan/pengeluaran.                                                        |
-| `/budgets`       | Anggaran dan limit per kategori per bulan.                                                    |
-| `/savings`       | Tujuan tabungan dan riwayat kontribusi/penarikan.                                             |
-| `/recurring`     | Aturan transaksi rutin dan konfirmasi jadwal.                                                 |
-| `/notifications` | Daftar notifikasi dan status baca.                                                            |
-| `/insights`      | Analisis dan rekomendasi keuangan bulan berjalan.                                             |
-| `/reports`       | Laporan empat periode + export CSV, Excel, dan PDF.                                           |
-| `/backup`        | Unduh backup JSON dan restore.                                                                |
-| `/more`          | Pintasan modul tambahan di mobile.                                                            |
-| `/profile`       | Profil pengguna, ubah nama/email, dan ganti password.                                         |
-
-## Aturan Data dan Ledger
-
-- Nominal uang disimpan sebagai `BIGINT` dan dipetakan ke `number` sebelum keluar dari service.
-- Arah ledger: `DEBIT` mengurangi saldo, `CREDIT` menambah saldo.
-- Saldo rekening = `openingBalance + ΣCREDIT − ΣDEBIT`.
-- `Account.openingBalance` bernilai `0`; saldo awal dicatat sebagai transaksi `OPENING_BALANCE` + ledger `CREDIT`.
-- Pemasukan = `CREDIT`; pengeluaran = `DEBIT`; transfer = `DEBIT` rekening sumber + `CREDIT` rekening tujuan.
-- Void tidak menghapus data: transaksi ditandai `VOIDED` dan dibuat ledger dengan arah berlawanan.
-- Setiap transaksi offline memakai `idempotencyKey` unik per user agar tidak dobel saat retry.
-- Operasi multi-tabel (transaksi + ledger, restore backup) dijalankan dalam `prisma.$transaction`.
-
-## Offline dan PWA
-
-- Manifest tersedia di `/manifest.json`; ikon di `/icons/icon.svg`.
-- Service worker `public/sw.js` didaftarkan **hanya pada produksi** (`NODE_ENV=production`). Di development tidak ada cache agar hot reload tidak terganggu.
-- Service worker menyimpan aset statis (script/style/image/font), memakai fallback `/offline.html` untuk navigasi yang gagal, dan tidak meng-cache `/api/*`.
-- Transaksi yang gagal karena jaringan disimpan di `localStorage` (`rifintrack.offline.transactions.v1`), lalu dikirim otomatis saat `online` atau lewat tombol "Sinkronkan sekarang".
-- Antrean bersifat per browser/perangkat dan per akun yang sedang login. Antrean tidak tersinkron antar perangkat.
-- Untuk menguji: jalankan `npm run build` + `npm run start` (atau HTTPS), buka DevTools → Network → Offline, catat transaksi, lalu online-kan kembali.
-
-## Backup dan Restore
-
-- `GET /api/backup` mengunduh JSON berisi rekening, kategori, transaksi + ledger, anggaran + limit, tabungan + pergerakan, serta transaksi rutin + jadwal.
-- `POST /api/backup` memvalidasi format (`format: "rifintrack-backup"`, `version: 1`), lalu **menghapus seluruh data keuangan user saat ini** dan menggantinya dengan isi backup dalam satu transaksi database.
-- File backup berisi data pribadi. Simpan di tempat aman dan jangan diunggah ke tempat publik.
-
-## Export Laporan
-
-- Halaman `/reports` menyediakan tombol **Export CSV**, **Export Excel**, dan **Export PDF** untuk periode yang sedang dipilih.
-- CSV berisi data transaksi mentah dengan UTF-8 BOM agar aman dibuka di Excel.
-- Excel (`.xlsx`) berisi sheet Ringkasan, Transaksi, Kategori, dan Arus Kas; nominal memakai format Rupiah.
-- PDF berisi ringkasan, perbandingan periode, kategori pengeluaran, serta tabel transaksi dengan penomoran halaman.
-- Endpoint: `GET /api/reports/export?period=MONTHLY&date=YYYY-MM-DD&format=csv|pdf|xlsx`. Format `excel` diterima sebagai alias `.xlsx`.
-- Export memuat maksimal 1.000 transaksi per periode.
-
 ## Build dan Deploy
 
 ### Build lokal
