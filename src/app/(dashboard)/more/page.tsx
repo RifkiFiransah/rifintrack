@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Database, FileText, Lightbulb, Repeat, Tags, Wallet } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  Database,
+  FileText,
+  Lightbulb,
+  Repeat,
+  Tags,
+  Wallet,
+} from "lucide-react";
 import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -9,6 +18,12 @@ export const metadata: Metadata = {
 };
 
 const LINKS = [
+  {
+    href: "/about",
+    label: "Tentang & Panduan",
+    description: "Pelajari alur kerja dan langkah penggunaan aplikasi.",
+    icon: BookOpen,
+  },
   {
     href: "/accounts",
     label: "Rekening",

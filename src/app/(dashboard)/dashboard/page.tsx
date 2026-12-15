@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PiggyBank, Plus, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  PiggyBank,
+  Plus,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { CashFlowChart } from "@/components/charts/cash-flow-chart";
 import { ExpenseBreakdown } from "@/components/charts/expense-breakdown";
 import { ExpenseTrend } from "@/components/charts/expense-trend";
@@ -42,6 +50,33 @@ export default async function DashboardPage() {
           Catat transaksi
         </Link>
       </div>
+
+      <Link
+        href="/about"
+        className="card card-hover group flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+      >
+        <div className="flex items-start gap-3">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <BookOpen className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-text">
+              Baru di RiFinTrack? Ikuti panduan singkatnya.
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">
+              Pelajari alur kerja, langkah pencatatan, dan cara mengatur
+              anggaran serta tabungan.
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 pl-13 text-sm font-semibold text-primary sm:pl-0">
+          Lihat panduan
+          <ArrowRight
+            className="h-4 w-4 transition group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </Link>
 
       <section
         aria-label="Ringkasan keuangan"

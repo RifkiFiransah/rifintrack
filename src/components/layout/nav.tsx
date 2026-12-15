@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
   Bell,
+  BookOpen,
   FileText,
   LayoutDashboard,
   Lightbulb,
@@ -30,6 +31,7 @@ const SIDEBAR_ITEMS: NavItem[] = [
   { href: "/insights", label: "Insight", icon: Lightbulb },
   { href: "/notifications", label: "Notifikasi", icon: Bell },
   { href: "/reports", label: "Laporan", icon: FileText },
+  { href: "/about", label: "Panduan", icon: BookOpen },
   { href: "/more", label: "Lainnya", icon: Menu },
 ];
 
