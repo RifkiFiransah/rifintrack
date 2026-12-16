@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
 import type { CategoryView } from "@/services/category.service";
@@ -71,7 +72,36 @@ export function RecurringManager({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [busyOccurrence, setBusyOccurrence] = useState<string | null>(null);
-  const rulePagination = usePagination(rules, 4);
+
+  const sortOptions: SortOption<RecurringRuleView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "name_asc",
+      label: "Nama A-Z",
+      compare: (a, b) => compareText(a.name, b.name),
+    },
+    {
+      value: "name_desc",
+      label: "Nama Z-A",
+      compare: (a, b) => compareText(b.name, a.name),
+    },
+    {
+      value: "amount_desc",
+      label: "Nominal tertinggi",
+      compare: (a, b) => b.amount - a.amount,
+    },
+    {
+      value: "amount_asc",
+      label: "Nominal terendah",
+      compare: (a, b) => a.amount - b.amount,
+    },
+  ];
+  const { sorted: sortedRules, sortValue, setSortValue } = useSorted(
+    rules,
+    sortOptions,
+    "default",
+  );
+  const rulePagination = usePagination(sortedRules, 4);
 
   const [name, setName] = useState("");
   const [type, setType] = useState<"INCOME" | "EXPENSE" | "TRANSFER">("EXPENSE");
@@ -413,6 +443,14 @@ export function RecurringManager({
           </div>
         ) : (
           <>
+            <div className="flex justify-end">
+              <SortSelect
+                options={sortOptions}
+                value={sortValue}
+                onChange={setSortValue}
+                ariaLabel="Urutkan transaksi rutin"
+              />
+            </div>
             {rulePagination.visible.map((rule) => (
               <article
                 key={rule.id}

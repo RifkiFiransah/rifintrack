@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import {
   DATE_FILTER_LABELS,
   DATE_FILTER_MODES,
@@ -178,7 +179,56 @@ export function TransactionManager({
   );
   const netTotal = totals.income - totals.expense;
 
-  const pagination = usePagination(filtered, 10);
+  const transactionTitle = (transaction: TransactionView) =>
+    transaction.description ||
+    transaction.category?.name ||
+    TYPE_LABELS[transaction.type] ||
+    "Transaksi";
+
+  const sortOptions: SortOption<TransactionView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "amount_desc",
+      label: "Nominal tertinggi",
+      compare: (a, b) => b.amount - a.amount,
+    },
+    {
+      value: "amount_asc",
+      label: "Nominal terendah",
+      compare: (a, b) => a.amount - b.amount,
+    },
+    {
+      value: "title_asc",
+      label: "Nama A-Z",
+      compare: (a, b) =>
+        compareText(transactionTitle(a), transactionTitle(b)),
+    },
+    {
+      value: "title_desc",
+      label: "Nama Z-A",
+      compare: (a, b) =>
+        compareText(transactionTitle(b), transactionTitle(a)),
+    },
+    {
+      value: "date_desc",
+      label: "Tanggal terbaru",
+      compare: (a, b) =>
+        b.transactionDate.localeCompare(a.transactionDate),
+    },
+    {
+      value: "date_asc",
+      label: "Tanggal terlama",
+      compare: (a, b) =>
+        a.transactionDate.localeCompare(b.transactionDate),
+    },
+  ];
+  const { sorted: sortedTransactions, sortValue, setSortValue } = useSorted(
+    filtered,
+    sortOptions,
+    "default",
+  );
+
+  const pagination = usePagination(sortedTransactions, 10);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
@@ -496,11 +546,19 @@ export function TransactionManager({
         </div>
 
         <div className="card">
-          <div className="border-b border-border px-6 py-4">
-            <h2 className="text-sm font-semibold text-text">Riwayat transaksi</h2>
-            <p className="mt-0.5 text-xs text-text-secondary">
-              {describeDateFilter(dateFilter)} • {filtered.length} transaksi
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+            <div>
+              <h2 className="text-sm font-semibold text-text">Riwayat transaksi</h2>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {describeDateFilter(dateFilter)} • {filtered.length} transaksi
+              </p>
+            </div>
+            <SortSelect
+              options={sortOptions}
+              value={sortValue}
+              onChange={setSortValue}
+              ariaLabel="Urutkan transaksi"
+            />
           </div>
           {filtered.length === 0 ? (
             <p className="px-6 py-8 text-sm text-text-secondary">
@@ -510,11 +568,7 @@ export function TransactionManager({
             <>
               <ul className="divide-y divide-border">
                 {pagination.visible.map((transaction) => {
-                const title =
-                  transaction.description ||
-                  transaction.category?.name ||
-                  TYPE_LABELS[transaction.type] ||
-                  "Transaksi";
+                const title = transactionTitle(transaction);
 
                 const meta =
                   transaction.type === "TRANSFER"

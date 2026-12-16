@@ -7,7 +7,88 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import type { CategoryView } from "@/services/category.service";
+
+const SORT_OPTIONS: SortOption<CategoryView>[] = [
+  { value: "default", label: "Urutan default" },
+  {
+    value: "name_asc",
+    label: "Nama A-Z",
+    compare: (a, b) => compareText(a.name, b.name),
+  },
+  {
+    value: "name_desc",
+    label: "Nama Z-A",
+    compare: (a, b) => compareText(b.name, a.name),
+  },
+];
+
+function CategoryGroup({
+  title,
+  items,
+  pending,
+  onToggle,
+}: {
+  title: string;
+  items: CategoryView[];
+  pending: boolean;
+  onToggle: (category: CategoryView) => void;
+}) {
+  const { sorted, sortValue, setSortValue } = useSorted(
+    items,
+    SORT_OPTIONS,
+    "default",
+  );
+
+  return (
+    <div className="card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+        <h2 className="text-sm font-semibold text-text">{title}</h2>
+        {items.length > 0 ? (
+          <SortSelect
+            options={SORT_OPTIONS}
+            value={sortValue}
+            onChange={setSortValue}
+            ariaLabel={`Urutkan kategori ${title.toLowerCase()}`}
+          />
+        ) : null}
+      </div>
+      {items.length === 0 ? (
+        <p className="px-6 py-6 text-sm text-text-secondary">
+          Belum ada kategori.
+        </p>
+      ) : (
+        <PaginatedList listClassName="divide-y divide-border">
+          {sorted.map((category) => (
+            <li
+              key={category.id}
+              className={`flex items-center justify-between gap-4 px-6 py-3 ${
+                category.isArchived ? "opacity-60" : ""
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-sm font-medium text-text">
+                  {category.name}
+                </p>
+                {category.isDefault ? <Badge>Default</Badge> : null}
+                {category.isArchived ? <Badge tone="warning">Arsip</Badge> : null}
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={pending}
+                onClick={() => onToggle(category)}
+              >
+                {category.isArchived ? "Aktifkan" : "Arsipkan"}
+              </Button>
+            </li>
+          ))}
+        </PaginatedList>
+      )}
+    </div>
+  );
+}
 
 export function CategoryManager({ categories }: { categories: CategoryView[] }) {
   const router = useRouter();
@@ -78,48 +159,6 @@ export function CategoryManager({ categories }: { categories: CategoryView[] }) 
   const expense = categories.filter((category) => category.type === "EXPENSE");
   const income = categories.filter((category) => category.type === "INCOME");
 
-  function renderGroup(title: string, items: CategoryView[]) {
-    return (
-      <div className="card">
-        <h2 className="border-b border-border px-6 py-4 text-sm font-semibold text-text">
-          {title}
-        </h2>
-        {items.length === 0 ? (
-          <p className="px-6 py-6 text-sm text-text-secondary">
-            Belum ada kategori.
-          </p>
-        ) : (
-          <PaginatedList listClassName="divide-y divide-border">
-            {items.map((category) => (
-              <li
-                key={category.id}
-                className={`flex items-center justify-between gap-4 px-6 py-3 ${
-                  category.isArchived ? "opacity-60" : ""
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <p className="truncate text-sm font-medium text-text">
-                    {category.name}
-                  </p>
-                  {category.isDefault ? <Badge>Default</Badge> : null}
-                  {category.isArchived ? <Badge tone="warning">Arsip</Badge> : null}
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={pending}
-                  onClick={() => toggleArchive(category)}
-                >
-                  {category.isArchived ? "Aktifkan" : "Arsipkan"}
-                </Button>
-              </li>
-            ))}
-          </PaginatedList>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
       <form
@@ -163,8 +202,18 @@ export function CategoryManager({ categories }: { categories: CategoryView[] }) 
       </form>
 
       <div className="space-y-6">
-        {renderGroup("Pengeluaran", expense)}
-        {renderGroup("Pemasukan", income)}
+        <CategoryGroup
+          title="Pengeluaran"
+          items={expense}
+          pending={pending}
+          onToggle={toggleArchive}
+        />
+        <CategoryGroup
+          title="Pemasukan"
+          items={income}
+          pending={pending}
+          onToggle={toggleArchive}
+        />
       </div>
     </div>
   );

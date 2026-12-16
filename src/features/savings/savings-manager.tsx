@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pagination, usePagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { StatCard } from "@/components/ui/stat-card";
 import { formatDate, formatPercent, formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { SavingsGoalView, SavingsSummary } from "@/services/savings.service";
@@ -31,7 +32,51 @@ export function SavingsManager({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const goalPagination = usePagination(goals, 4);
+
+  const sortOptions: SortOption<SavingsGoalView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "name_asc",
+      label: "Nama A-Z",
+      compare: (a, b) => compareText(a.name, b.name),
+    },
+    {
+      value: "name_desc",
+      label: "Nama Z-A",
+      compare: (a, b) => compareText(b.name, a.name),
+    },
+    {
+      value: "target_desc",
+      label: "Target tertinggi",
+      compare: (a, b) => b.targetAmount - a.targetAmount,
+    },
+    {
+      value: "target_asc",
+      label: "Target terendah",
+      compare: (a, b) => a.targetAmount - b.targetAmount,
+    },
+    {
+      value: "saved_desc",
+      label: "Terkumpul tertinggi",
+      compare: (a, b) => b.savedAmount - a.savedAmount,
+    },
+    {
+      value: "saved_asc",
+      label: "Terkumpul terendah",
+      compare: (a, b) => a.savedAmount - b.savedAmount,
+    },
+    {
+      value: "progress_desc",
+      label: "Progres tertinggi",
+      compare: (a, b) => b.progress - a.progress,
+    },
+  ];
+  const { sorted: sortedGoals, sortValue, setSortValue } = useSorted(
+    goals,
+    sortOptions,
+    "default",
+  );
+  const goalPagination = usePagination(sortedGoals, 4);
 
   async function request(path: string, init: RequestInit) {
     setError(null);
@@ -282,6 +327,14 @@ export function SavingsManager({
             </div>
           ) : (
             <>
+              <div className="flex justify-end">
+                <SortSelect
+                  options={sortOptions}
+                  value={sortValue}
+                  onChange={setSortValue}
+                  ariaLabel="Urutkan tujuan tabungan"
+                />
+              </div>
               {goalPagination.visible.map((goal) => {
               const percent = Math.max(0, goal.progress);
               const barWidth = Math.min(100, percent * 100);

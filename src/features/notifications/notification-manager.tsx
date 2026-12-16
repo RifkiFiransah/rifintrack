@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PaginatedList } from "@/components/ui/pagination";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import type { NotificationView } from "@/services/notification.service";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -49,6 +50,35 @@ export function NotificationManager({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const sortOptions: SortOption<NotificationView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "title_asc",
+      label: "Judul A-Z",
+      compare: (a, b) => compareText(a.title, b.title),
+    },
+    {
+      value: "title_desc",
+      label: "Judul Z-A",
+      compare: (a, b) => compareText(b.title, a.title),
+    },
+    {
+      value: "date_desc",
+      label: "Terbaru",
+      compare: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    },
+    {
+      value: "date_asc",
+      label: "Terlama",
+      compare: (a, b) => a.createdAt.localeCompare(b.createdAt),
+    },
+  ];
+  const { sorted: sortedNotifications, sortValue, setSortValue } = useSorted(
+    notifications,
+    sortOptions,
+    "default",
+  );
+
   async function request(path: string, init: RequestInit) {
     setError(null);
     setPending(true);
@@ -92,14 +122,24 @@ export function NotificationManager({
             ? `${unreadCount} notifikasi belum dibaca`
             : "Semua notifikasi sudah dibaca"}
         </p>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={pending || unreadCount === 0}
-          onClick={markAllRead}
-        >
-          Tandai semua dibaca
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {notifications.length > 0 ? (
+            <SortSelect
+              options={sortOptions}
+              value={sortValue}
+              onChange={setSortValue}
+              ariaLabel="Urutkan notifikasi"
+            />
+          ) : null}
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={pending || unreadCount === 0}
+            onClick={markAllRead}
+          >
+            Tandai semua dibaca
+          </Button>
+        </div>
       </div>
 
       {error ? (
@@ -120,7 +160,7 @@ export function NotificationManager({
           wrapperClassName="card overflow-hidden"
           listClassName="divide-y divide-border"
         >
-          {notifications.map((notification) => (
+          {sortedNotifications.map((notification) => (
             <li
               key={notification.id}
               className={`flex flex-wrap items-start justify-between gap-3 px-5 py-4 ${

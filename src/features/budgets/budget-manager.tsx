@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { formatPercent, formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { BudgetView } from "@/services/budget.service";
 import type { CategoryView } from "@/services/category.service";
@@ -41,6 +42,62 @@ export function BudgetManager({
   const [pending, setPending] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
+  const [extraCategories, setExtraCategories] = useState<CategoryView[]>([]);
+  const [showNewCategory, setShowNewCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [creatingCategory, setCreatingCategory] = useState(false);
+
+  const categoryOptions = [...categories, ...extraCategories]
+    .filter(
+      (category, index, list) =>
+        list.findIndex((item) => item.id === category.id) === index,
+    )
+    .sort((a, b) => compareText(a.name, b.name));
+
+  const budgetItems = budget?.items ?? [];
+  const sortOptions: SortOption<BudgetView["items"][number]>[] = [
+    { value: "default", label: "Terpakai % tertinggi" },
+    {
+      value: "name_asc",
+      label: "Kategori A-Z",
+      compare: (a, b) => compareText(a.categoryName, b.categoryName),
+    },
+    {
+      value: "name_desc",
+      label: "Kategori Z-A",
+      compare: (a, b) => compareText(b.categoryName, a.categoryName),
+    },
+    {
+      value: "limit_desc",
+      label: "Limit tertinggi",
+      compare: (a, b) => b.limit - a.limit,
+    },
+    {
+      value: "limit_asc",
+      label: "Limit terendah",
+      compare: (a, b) => a.limit - b.limit,
+    },
+    {
+      value: "spent_desc",
+      label: "Realisasi tertinggi",
+      compare: (a, b) => b.spent - a.spent,
+    },
+    {
+      value: "spent_asc",
+      label: "Realisasi terendah",
+      compare: (a, b) => a.spent - b.spent,
+    },
+    {
+      value: "share_desc",
+      label: "Terpakai % tertinggi",
+      compare: (a, b) => b.share - a.share,
+    },
+  ];
+  const {
+    sorted: sortedItems,
+    sortValue,
+    setSortValue,
+  } = useSorted(budgetItems, sortOptions, "default");
 
   const previous =
     month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
@@ -134,6 +191,45 @@ export function BudgetManager({
     setAmount(String(limit));
   }
 
+  async function handleCreateCategory() {
+    const name = newCategoryName.trim();
+    if (!name) {
+      setError("Nama kategori wajib diisi.");
+      return;
+    }
+
+    setError(null);
+    setCreatingCategory(true);
+
+    try {
+      const response = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, type: "EXPENSE" }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        category?: CategoryView;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.category) {
+        setError(data?.error ?? "Gagal menambah kategori.");
+        return;
+      }
+
+      const created = data.category;
+      setExtraCategories((current) => [...current, created]);
+      setCategoryId(created.id);
+      setNewCategoryName("");
+      setShowNewCategory(false);
+      router.refresh();
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
+    } finally {
+      setCreatingCategory(false);
+    }
+  }
+
   if (!budget) {
     return (
       <div className="card p-6">
@@ -214,22 +310,77 @@ export function BudgetManager({
           ) : null}
 
           <div className="space-y-1.5">
-            <label htmlFor="budget-category" className="block text-sm font-medium text-text">
-              Kategori
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="budget-category" className="block text-sm font-medium text-text">
+                Kategori
+              </label>
+              <button
+                type="button"
+                className="text-xs font-medium text-primary hover:text-primary-hover"
+                onClick={() => setShowNewCategory((open) => !open)}
+              >
+                {showNewCategory ? "Tutup" : "+ Tambah baru"}
+              </button>
+            </div>
             <Select
               id="budget-category"
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
             >
               <option value="">Pilih kategori</option>
-              {categories.map((category) => (
+              {categoryOptions.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}
             </Select>
           </div>
+
+          {showNewCategory ? (
+            <div className="space-y-2 rounded-xl border border-border bg-surface-muted p-3">
+              <label
+                htmlFor="budget-new-category"
+                className="block text-xs font-medium text-text-secondary"
+              >
+                Kategori pengeluaran baru
+              </label>
+              <Input
+                id="budget-new-category"
+                value={newCategoryName}
+                maxLength={80}
+                placeholder="Contoh: Kopi"
+                onChange={(event) => setNewCategoryName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    void handleCreateCategory();
+                  }
+                }}
+              />
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  className="h-8 flex-1 px-3 text-xs"
+                  disabled={creatingCategory}
+                  onClick={() => void handleCreateCategory()}
+                >
+                  {creatingCategory ? "Menambah..." : "Tambah kategori"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-8 px-3 text-xs"
+                  disabled={creatingCategory}
+                  onClick={() => {
+                    setShowNewCategory(false);
+                    setNewCategoryName("");
+                  }}
+                >
+                  Batal
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           <div className="space-y-1.5">
             <label htmlFor="budget-amount" className="block text-sm font-medium text-text">
@@ -250,9 +401,19 @@ export function BudgetManager({
         </form>
 
         <div className="card">
-          <h2 className="border-b border-border px-6 py-4 text-sm font-semibold text-text">
-            Realisasi per kategori
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+            <h2 className="text-sm font-semibold text-text">
+              Realisasi per kategori
+            </h2>
+            {budget.items.length > 0 ? (
+              <SortSelect
+                options={sortOptions}
+                value={sortValue}
+                onChange={setSortValue}
+                ariaLabel="Urutkan realisasi kategori"
+              />
+            ) : null}
+          </div>
 
           {budget.items.length === 0 ? (
             <p className="px-6 py-8 text-sm text-text-secondary">
@@ -260,7 +421,7 @@ export function BudgetManager({
             </p>
           ) : (
             <PaginatedList listClassName="divide-y divide-border">
-              {budget.items.map((item) => (
+              {sortedItems.map((item) => (
                 <li key={item.categoryId} className="px-6 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">

@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { PaginatedList } from "@/components/ui/pagination";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { formatRupiah } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
 
@@ -23,9 +26,38 @@ export function AccountBalances({ accounts }: { accounts: AccountView[] }) {
   const active = accounts.filter((account) => !account.isArchived);
   const total = active.reduce((sum, account) => sum + account.balance, 0);
 
+  const sortOptions: SortOption<AccountView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "name_asc",
+      label: "Nama A-Z",
+      compare: (a, b) => compareText(a.name, b.name),
+    },
+    {
+      value: "name_desc",
+      label: "Nama Z-A",
+      compare: (a, b) => compareText(b.name, a.name),
+    },
+    {
+      value: "balance_desc",
+      label: "Saldo tertinggi",
+      compare: (a, b) => b.balance - a.balance,
+    },
+    {
+      value: "balance_asc",
+      label: "Saldo terendah",
+      compare: (a, b) => a.balance - b.balance,
+    },
+  ];
+  const { sorted: sortedAccounts, sortValue, setSortValue } = useSorted(
+    active,
+    sortOptions,
+    "default",
+  );
+
   return (
     <div className="card">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
           <h2 className="text-base font-semibold text-text">
             Saldo per rekening
@@ -34,12 +66,22 @@ export function AccountBalances({ accounts }: { accounts: AccountView[] }) {
             {active.length} rekening aktif
           </p>
         </div>
-        <Link
-          href="/accounts"
-          className="text-sm font-medium text-primary hover:text-primary-hover"
-        >
-          Kelola
-        </Link>
+        <div className="flex items-center gap-3">
+          {active.length > 0 ? (
+            <SortSelect
+              options={sortOptions}
+              value={sortValue}
+              onChange={setSortValue}
+              ariaLabel="Urutkan saldo rekening"
+            />
+          ) : null}
+          <Link
+            href="/accounts"
+            className="text-sm font-medium text-primary hover:text-primary-hover"
+          >
+            Kelola
+          </Link>
+        </div>
       </div>
 
       {active.length === 0 ? (
@@ -63,7 +105,7 @@ export function AccountBalances({ accounts }: { accounts: AccountView[] }) {
             </span>
           </div>
           <PaginatedList pageSize={5} listClassName="divide-y divide-border">
-            {active.map((account) => (
+            {sortedAccounts.map((account) => (
               <li
                 key={account.id}
                 className="flex items-center justify-between gap-4 px-5 py-3"

@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CashFlowChart } from "@/components/charts/cash-flow-chart";
 import { ExpenseBreakdown } from "@/components/charts/expense-breakdown";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { PaginatedList } from "@/components/ui/pagination";
 import { StatCard } from "@/components/ui/stat-card";
+import { ReportTransactions } from "@/features/reports/report-transactions";
 import { getSession } from "@/lib/auth";
-import { formatDate, formatPercent, formatRupiah } from "@/lib/money";
+import { formatPercent, formatRupiah } from "@/lib/money";
 import {
   REPORT_PERIOD_LABELS,
   REPORT_PERIODS,
@@ -19,15 +18,6 @@ import {
 
 export const metadata: Metadata = {
   title: "Laporan",
-};
-
-const TYPE_LABELS: Record<string, string> = {
-  INCOME: "Pemasukan",
-  EXPENSE: "Pengeluaran",
-  TRANSFER: "Transfer",
-  OPENING_BALANCE: "Saldo awal",
-  ADJUSTMENT: "Penyesuaian",
-  REVERSAL: "Reversal",
 };
 
 function formatDelta(value: number | null) {
@@ -229,67 +219,7 @@ export default async function ReportsPage({
           </dl>
         </section>
 
-        <section className="card">
-          <h2 className="border-b border-border px-5 py-4 text-base font-semibold text-text">
-            Transaksi pada periode
-          </h2>
-
-          {report.transactions.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-text-secondary">
-              Tidak ada transaksi pada periode ini.
-            </p>
-          ) : (
-            <PaginatedList listClassName="divide-y divide-border">
-              {report.transactions.map((transaction) => (
-                <li
-                  key={transaction.id}
-                  className={`flex items-center justify-between gap-4 px-5 py-3 ${
-                    transaction.status === "VOIDED" ? "opacity-60" : ""
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-medium text-text">
-                        {transaction.description ||
-                          transaction.category?.name ||
-                          TYPE_LABELS[transaction.type] ||
-                          "Transaksi"}
-                      </p>
-                      {transaction.status === "VOIDED" ? (
-                        <Badge tone="warning">Void</Badge>
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 text-xs text-text-secondary">
-                      {formatDate(transaction.transactionDate)} •{" "}
-                      {TYPE_LABELS[transaction.type] ?? transaction.type}
-                      {transaction.type === "TRANSFER"
-                        ? ` • ${transaction.sourceAccount?.name ?? "-"} → ${
-                            transaction.destinationAccount?.name ?? "-"
-                          }`
-                        : ` • ${transaction.account?.name ?? "-"}`}
-                    </p>
-                  </div>
-                  <span
-                    className={`whitespace-nowrap text-sm font-semibold ${
-                      transaction.type === "INCOME"
-                        ? "text-success-text"
-                        : transaction.type === "EXPENSE"
-                          ? "text-danger"
-                          : "text-text"
-                    }`}
-                  >
-                    {transaction.type === "INCOME"
-                      ? "+"
-                      : transaction.type === "EXPENSE"
-                        ? "-"
-                        : ""}
-                    {formatRupiah(transaction.amount)}
-                  </span>
-                </li>
-              ))}
-            </PaginatedList>
-          )}
-        </section>
+        <ReportTransactions transactions={report.transactions} />
       </div>
     </div>
   );

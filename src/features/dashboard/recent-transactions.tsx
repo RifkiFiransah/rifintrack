@@ -1,23 +1,75 @@
+"use client";
+
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { formatDate, formatRupiah } from "@/lib/money";
 import type { TransactionView } from "@/services/transaction.service";
+
+function transactionTitle(transaction: TransactionView) {
+  return (
+    transaction.description ||
+    transaction.category?.name ||
+    (transaction.type === "TRANSFER" ? "Transfer" : "Transaksi")
+  );
+}
 
 export function RecentTransactions({
   transactions,
 }: {
   transactions: TransactionView[];
 }) {
+  const sortOptions: SortOption<TransactionView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "amount_desc",
+      label: "Nominal tertinggi",
+      compare: (a, b) => b.amount - a.amount,
+    },
+    {
+      value: "amount_asc",
+      label: "Nominal terendah",
+      compare: (a, b) => a.amount - b.amount,
+    },
+    {
+      value: "title_asc",
+      label: "Nama A-Z",
+      compare: (a, b) =>
+        compareText(transactionTitle(a), transactionTitle(b)),
+    },
+    {
+      value: "title_desc",
+      label: "Nama Z-A",
+      compare: (a, b) =>
+        compareText(transactionTitle(b), transactionTitle(a)),
+    },
+  ];
+  const { sorted, sortValue, setSortValue } = useSorted(
+    transactions,
+    sortOptions,
+    "default",
+  );
+
   return (
     <div className="card">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <h2 className="text-base font-semibold text-text">Transaksi terbaru</h2>
-        <Link
-          href="/transactions"
-          className="text-sm font-medium text-primary hover:text-primary-hover"
-        >
-          Lihat semua
-        </Link>
+        <div className="flex items-center gap-3">
+          {transactions.length > 0 ? (
+            <SortSelect
+              options={sortOptions}
+              value={sortValue}
+              onChange={setSortValue}
+              ariaLabel="Urutkan transaksi terbaru"
+            />
+          ) : null}
+          <Link
+            href="/transactions"
+            className="text-sm font-medium text-primary hover:text-primary-hover"
+          >
+            Lihat semua
+          </Link>
+        </div>
       </div>
 
       {transactions.length === 0 ? (
@@ -26,11 +78,8 @@ export function RecentTransactions({
         </p>
       ) : (
         <ul className="divide-y divide-border">
-          {transactions.map((transaction) => {
-            const title =
-              transaction.description ||
-              transaction.category?.name ||
-              (transaction.type === "TRANSFER" ? "Transfer" : "Transaksi");
+          {sorted.map((transaction) => {
+            const title = transactionTitle(transaction);
 
             return (
               <li

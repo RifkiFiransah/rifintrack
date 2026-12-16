@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
+import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
 import { formatRupiah, parseRupiahInput } from "@/lib/money";
 import type { AccountView } from "@/services/account.service";
 
@@ -21,6 +22,35 @@ export function AccountManager({ accounts }: { accounts: AccountView[] }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  const sortOptions: SortOption<AccountView>[] = [
+    { value: "default", label: "Urutan default" },
+    {
+      value: "name_asc",
+      label: "Nama A-Z",
+      compare: (a, b) => compareText(a.name, b.name),
+    },
+    {
+      value: "name_desc",
+      label: "Nama Z-A",
+      compare: (a, b) => compareText(b.name, a.name),
+    },
+    {
+      value: "balance_desc",
+      label: "Saldo tertinggi",
+      compare: (a, b) => b.balance - a.balance,
+    },
+    {
+      value: "balance_asc",
+      label: "Saldo terendah",
+      compare: (a, b) => a.balance - b.balance,
+    },
+  ];
+  const { sorted: sortedAccounts, sortValue, setSortValue } = useSorted(
+    accounts,
+    sortOptions,
+    "default",
+  );
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,16 +176,24 @@ export function AccountManager({ accounts }: { accounts: AccountView[] }) {
       </form>
 
       <div className="card">
-        <h2 className="border-b border-border px-6 py-4 text-sm font-semibold text-text">
-          Daftar rekening
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+          <h2 className="text-sm font-semibold text-text">Daftar rekening</h2>
+          {accounts.length > 0 ? (
+            <SortSelect
+              options={sortOptions}
+              value={sortValue}
+              onChange={setSortValue}
+              ariaLabel="Urutkan rekening"
+            />
+          ) : null}
+        </div>
         {accounts.length === 0 ? (
           <p className="px-6 py-8 text-sm text-text-secondary">
             Belum ada rekening. Tambahkan rekening pertamamu.
           </p>
         ) : (
           <PaginatedList listClassName="divide-y divide-border">
-            {accounts.map((account) => (
+            {sortedAccounts.map((account) => (
               <li
                 key={account.id}
                 className={`flex items-center justify-between gap-4 px-6 py-4 ${
