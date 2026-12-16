@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
-  ArrowDown,
   ArrowLeftRight,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronDown,
-  Database,
   Download,
   FileText,
   Lightbulb,
@@ -29,8 +27,8 @@ export const metadata: Metadata = {
 
 const QUICK_LINKS = [
   { href: "#panduan", label: "Panduan penggunaan" },
-  { href: "#alur", label: "Alur kerja sistem" },
-  { href: "#data", label: "Data & keamanan" },
+  { href: "#alur", label: "Alur penggunaan" },
+  { href: "#data", label: "Data & privasi" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -45,7 +43,7 @@ const FLOW_STEPS: FlowStep[] = [
     icon: Wallet,
     title: "Siapkan rekening",
     description:
-      "Daftarkan bank, e-wallet, atau tunai. Saldo awal langsung tercatat sebagai entri buku besar.",
+      "Daftarkan bank, e-wallet, atau tunai beserta saldo awalnya agar pencatatan harian dimulai dari kondisi yang benar.",
   },
   {
     icon: ArrowLeftRight,
@@ -57,7 +55,7 @@ const FLOW_STEPS: FlowStep[] = [
     icon: Target,
     title: "Atur anggaran & tabungan",
     description:
-      "Tetapkan limit bulanan per kategori dan target tabungan dengan progres otomatis.",
+      "Tetapkan batas pengeluaran bulanan per kategori dan target tabungan yang progresnya terlihat otomatis.",
   },
   {
     icon: Repeat,
@@ -69,7 +67,7 @@ const FLOW_STEPS: FlowStep[] = [
     icon: FileText,
     title: "Evaluasi & laporan",
     description:
-      "Baca insight, tinjau laporan, lalu ekspor ke CSV, Excel, atau PDF bila perlu.",
+      "Susun rencana bulanan, tinjau laporan, lalu unduh ke CSV, Excel, atau PDF bila perlu.",
   },
 ];
 
@@ -93,7 +91,7 @@ const GUIDE: GuidePhase[] = [
     steps: [
       {
         title: "Buat akun dan masuk",
-        body: "Daftar lewat halaman Register, lalu masuk memakai email dan password. Sesi tersimpan 30 hari di perangkat ini.",
+        body: "Daftar lewat halaman Register, lalu masuk memakai email dan password. Setelah masuk, kamu akan tetap login selama 30 hari di perangkat ini.",
       },
       {
         title: "Daftarkan rekening",
@@ -121,7 +119,7 @@ const GUIDE: GuidePhase[] = [
       },
       {
         title: "Susun anggaran bulanan",
-        body: "Tentukan limit pengeluaran per kategori. Status aman, hampir habis, dan melewati batas dihitung otomatis. Limit juga bisa disalin dari bulan sebelumnya.",
+        body: "Tentukan batas pengeluaran per kategori. Status aman, hampir habis, dan melewati batas dihitung otomatis. Kamu juga bisa menambah kategori pengeluaran baru langsung dari halaman Anggaran, dan menyalin batas dari bulan sebelumnya.",
         href: "/budgets",
         cta: "Buka anggaran",
       },
@@ -150,10 +148,10 @@ const GUIDE: GuidePhase[] = [
         cta: "Buka notifikasi",
       },
       {
-        title: "Baca insight",
-        body: "Lihat rasio tabungan, kategori pengeluaran terbesar, status dana darurat, estimasi target, dan rekomendasi bulan ini.",
-        href: "/insights",
-        cta: "Buka insight",
+        title: "Susun rencana bulanan",
+        body: "Catat pemasukan dan rencana pengeluaran per bagian, misalnya pengelolaan keuangan, personal, atau dompet digital. Total dan sisa uang dihitung otomatis.",
+        href: "/plan",
+        cta: "Buka rencana",
       },
       {
         title: "Tinjau dan ekspor laporan",
@@ -162,35 +160,12 @@ const GUIDE: GuidePhase[] = [
         cta: "Buka laporan",
       },
       {
-        title: "Backup data",
-        body: "Unduh seluruh data keuangan dalam satu file JSON, dan pulihkan kapan pun saat berpindah perangkat atau ingin mengamankan data.",
+        title: "Cadangkan data",
+        body: "Unduh salinan seluruh data keuanganmu ke satu file, lalu pulihkan kapan pun saat berpindah perangkat atau ingin mengamankan data.",
         href: "/backup",
         cta: "Buka backup",
       },
     ],
-  },
-];
-
-const PIPELINE = [
-  {
-    title: "Halaman",
-    description: "Next.js App Router merender antarmuka dan formulir.",
-  },
-  {
-    title: "API Route",
-    description: "Request dikirim ke endpoint /api/* yang sesuai.",
-  },
-  {
-    title: "Validasi",
-    description: "Zod memeriksa tipe, nominal, dan relasi antar data.",
-  },
-  {
-    title: "Service",
-    description: "Aturan bisnis dijalankan dalam satu transaksi database.",
-  },
-  {
-    title: "Database",
-    description: "Prisma menyimpan transaksi dan entri buku besar ke PostgreSQL.",
   },
 ];
 
@@ -199,25 +174,25 @@ const SECURITY_POINTS = [
     icon: ShieldCheck,
     title: "Data terpisah per akun",
     description:
-      "Setiap permintaan difilter berdasarkan pengguna yang sedang login, jadi data keuanganmu tidak tercampur dengan pengguna lain.",
+      "Data keuanganmu hanya bisa diakses dari akunmu sendiri, jadi tidak akan tercampur dengan pengguna lain.",
   },
   {
-    icon: Database,
-    title: "Saldo dihitung dari buku besar",
+    icon: Wallet,
+    title: "Saldo selalu konsisten",
     description:
-      "Saldo rekening adalah hasil penjumlahan entri debit dan kredit, bukan angka yang diedit manual. Ini menjaga riwayat tetap konsisten.",
+      "Saldo rekening diperbarui otomatis setiap kali ada transaksi, sehingga angkanya selalu sesuai dengan riwayat pencatatan.",
   },
   {
     icon: WifiOff,
     title: "Tetap bisa dipakai offline",
     description:
-      "Saat koneksi terputus, transaksi disimpan di antrean perangkat dan dikirim otomatis ketika online kembali.",
+      "Saat internet terputus, transaksi disimpan dulu di perangkatmu dan otomatis terkirim begitu koneksi kembali.",
   },
   {
     icon: Download,
-    title: "Bisa diekspor dan dicadangkan",
+    title: "Bisa diunduh dan dicadangkan",
     description:
-      "Laporan bisa diunduh sebagai CSV, Excel, atau PDF. Seluruh data juga bisa dibackup dalam format JSON.",
+      "Laporan bisa diunduh sebagai CSV, Excel, atau PDF. Seluruh data juga bisa dicadangkan ke satu file untuk disimpan sendiri.",
   },
 ];
 
@@ -225,27 +200,27 @@ const FAQ = [
   {
     question: "Apakah data keuangan saya bisa dilihat pengguna lain?",
     answer:
-      "Tidak. Semua data terikat pada akunmu dan setiap query hanya mengambil data milik pengguna yang sedang login.",
+      "Tidak. Semua data keuanganmu tersimpan di akunmu sendiri dan hanya bisa diakses setelah kamu masuk.",
   },
   {
-    question: "Kenapa transaksi tidak bisa dihapus permanen?",
+    question: "Kenapa transaksi yang dibatalkan tidak hilang?",
     answer:
-      "Riwayat sengaja dibuat dapat diaudit. Saat transaksi dibatalkan, statusnya menjadi void dan sistem membuat entri balik agar saldo kembali seimbang tanpa menghilangkan jejak.",
+      "Agar riwayat tetap tercatat dengan benar. Saat transaksi dibatalkan, transaksi tersebut ditandai Void dan saldo rekening otomatis dikembalikan seperti semula.",
   },
   {
     question: "Apa bedanya anggaran dan tabungan?",
     answer:
-      "Anggaran membatasi pengeluaran per kategori pada bulan berjalan. Tabungan adalah tujuan jangka panjang dengan target nominal dan progres kontribusi.",
+      "Anggaran membantu membatasi pengeluaran per kategori pada bulan berjalan. Tabungan adalah tujuan jangka panjang dengan target nominal dan progres yang bisa dipantau.",
   },
   {
     question: "Apakah saldo awal dihitung sebagai pemasukan?",
     answer:
-      "Tidak. Saldo awal dicatat sebagai transaksi khusus yang memengaruhi saldo rekening, tetapi tidak masuk hitungan pemasukan pada laporan.",
+      "Tidak. Saldo awal hanya memengaruhi saldo rekening dan tidak masuk hitungan pemasukan pada laporan.",
   },
   {
     question: "Bagaimana cara memindahkan data ke perangkat lain?",
     answer:
-      "Buka halaman Backup, unduh file JSON, lalu gunakan fitur restore di perangkat tujuan. Data yang ada akan digantikan oleh isi backup.",
+      "Buka halaman Backup, unduh salinan data keuanganmu, lalu gunakan fitur pulihkan di perangkat tujuan. Data yang ada saat ini akan diganti dengan isi cadangan tersebut.",
   },
 ];
 
@@ -296,8 +271,8 @@ export default async function AboutPage() {
           Tentang &amp; Panduan RiFinTrack
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
-          Panduan singkat untuk memahami cara kerja RiFinTrack, mulai dari
-          menyiapkan rekening sampai membaca laporan dan mencadangkan data.
+          Panduan singkat penggunaan RiFinTrack, mulai dari menyiapkan rekening
+          sampai membaca laporan dan mencadangkan data.
         </p>
 
         <nav
@@ -325,16 +300,16 @@ export default async function AboutPage() {
         <div className="relative max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="success">Panduan</Badge>
-            <Badge>PWA</Badge>
+            <Badge>Bisa dipakai offline</Badge>
             <Badge>Data privat</Badge>
           </div>
           <h2 className="mt-4 text-xl font-bold leading-snug tracking-tight text-text sm:text-2xl">
             Satu tempat untuk mencatat, menganggarkan, dan memahami uangmu.
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            RiFinTrack adalah aplikasi manajemen keuangan pribadi berbasis web.
-            Catat setiap transaksi, jaga anggaran, kejar target tabungan, lalu
-            lihat ke mana uangmu pergi lewat laporan dan insight.
+            RiFinTrack adalah aplikasi pencatatan keuangan pribadi. Catat setiap
+            transaksi, jaga anggaran, kejar target tabungan, lalu lihat ke mana
+            uangmu pergi lewat rencana dan laporan.
           </p>
           <ul className="mt-5 grid gap-2.5 text-sm text-text-secondary sm:grid-cols-3">
             {[
@@ -357,9 +332,9 @@ export default async function AboutPage() {
 
       <section id="alur" className="scroll-mt-24 space-y-4">
         <SectionHeading
-          eyebrow="Alur kerja"
-          title="Bagaimana RiFinTrack bekerja"
-          description="Alur utama aplikasi berjalan dari rekening, ke transaksi, lalu ke evaluasi. Setiap tahap saling terhubung sehingga laporan selalu mengikuti data terbaru."
+          eyebrow="Alur penggunaan"
+          title="Alur mudah memakai RiFinTrack"
+          description="Mulai dari menyiapkan rekening, mencatat transaksi, lalu meninjau laporan. Setiap bagian saling terhubung sehingga laporan selalu mengikuti data terbaru."
           icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
         />
 
@@ -395,39 +370,10 @@ export default async function AboutPage() {
         </ol>
 
         <div className="rounded-xl border border-border bg-surface-muted/60 p-4 sm:p-5">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
-            {PIPELINE.map((stage, index) => (
-              <Fragment key={stage.title}>
-                <div className="flex-1 rounded-xl border border-border bg-surface p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">
-                    Tahap {index + 1}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-text">
-                    {stage.title}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                    {stage.description}
-                  </p>
-                </div>
-                {index < PIPELINE.length - 1 ? (
-                  <>
-                    <ArrowDown
-                      className="mx-auto h-4 w-4 shrink-0 self-center text-border-strong lg:hidden"
-                      aria-hidden="true"
-                    />
-                    <ArrowRight
-                      className="hidden h-4 w-4 shrink-0 self-center text-border-strong lg:block"
-                      aria-hidden="true"
-                    />
-                  </>
-                ) : null}
-              </Fragment>
-            ))}
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-text-secondary">
-            Setelah data tersimpan, notifikasi, insight, dan laporan dihitung
-            dari sumber yang sama. Karena itu, satu transaksi yang dicatat akan
-            langsung terlihat di saldo, anggaran, dan laporan terkait.
+          <p className="text-xs leading-relaxed text-text-secondary">
+            Setiap transaksi yang kamu catat langsung memperbarui saldo rekening,
+            anggaran, tabungan, notifikasi, hingga laporan. Jadi cukup catat
+            sekali, sisanya otomatis mengikuti.
           </p>
         </div>
       </section>
@@ -504,16 +450,16 @@ export default async function AboutPage() {
           <p>
             <span className="font-semibold text-text">Tips:</span> biasakan
             mencatat transaksi di hari yang sama. Data yang konsisten membuat
-            anggaran, insight, dan laporan jauh lebih akurat.
+            anggaran, rencana, dan laporan jauh lebih akurat.
           </p>
         </div>
       </section>
 
       <section id="data" className="scroll-mt-24 space-y-4">
         <SectionHeading
-          eyebrow="Data & keamanan"
+          eyebrow="Data & privasi"
           title="Cara RiFinTrack menjaga datamu"
-          description="Beberapa keputusan desain dibuat agar catatan keuangan tetap rapi, dapat dipercaya, dan mudah dipindahkan."
+          description="Catatan keuanganmu dibuat tetap rapi, privat, dan mudah dipindahkan kapan pun kamu butuh."
           icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
         />
 
@@ -539,41 +485,13 @@ export default async function AboutPage() {
           )}
         </div>
 
-        <div className="card p-5 sm:p-6">
-          <h3 className="text-sm font-semibold text-text">
-            Yang terjadi saat transaksi disimpan
-          </h3>
-          <ol className="mt-3 space-y-3 text-sm text-text-secondary">
-            <li className="flex gap-3">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-text-secondary">
-                1
-              </span>
-              Nominal disimpan sebagai bilangan bulat rupiah tanpa pembulatan
-              desimal, lalu divalidasi sebelum masuk ke database.
-            </li>
-            <li className="flex gap-3">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-text-secondary">
-                2
-              </span>
-              Service membuat entri buku besar debit atau kredit pada rekening
-              yang terlibat, termasuk dua sisi untuk transaksi transfer.
-            </li>
-            <li className="flex gap-3">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[11px] font-semibold text-text-secondary">
-                3
-              </span>
-              Saldo rekening, realisasi anggaran, progres tabungan, dan laporan
-              dihitung dari entri yang sama sehingga selalu sinkron.
-            </li>
-          </ol>
-        </div>
       </section>
 
       <section id="faq" className="scroll-mt-24 space-y-4">
         <SectionHeading
           eyebrow="FAQ"
           title="Pertanyaan yang sering muncul"
-          description="Belum menemukan jawaban? Coba jelajahi halaman terkait lewat tautan di setiap langkah panduan di atas."
+          description="Belum menemukan jawaban? Coba ikuti tautan di setiap langkah panduan di atas untuk membuka halaman terkait."
         />
 
         <div className="space-y-2.5">
