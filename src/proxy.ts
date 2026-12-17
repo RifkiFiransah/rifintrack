@@ -21,7 +21,7 @@ export const config = {
     "/savings/:path*",
     "/recurring/:path*",
     "/notifications/:path*",
-    "/insights/:path*",
+    "/plan/:path*",
     "/reports/:path*",
     "/backup/:path*",
     "/more/:path*",

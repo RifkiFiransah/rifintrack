@@ -9,6 +9,7 @@ type RestoreCounts = {
   categories: number;
   transactions: number;
   budgets: number;
+  plans: number;
   savingsGoals: number;
   recurringRules: number;
 };
@@ -60,7 +61,7 @@ export function RestoreForm() {
       const restored = data?.restored;
       setMessage(
         restored
-          ? `Data dipulihkan: ${restored.accounts} rekening, ${restored.categories} kategori, ${restored.transactions} transaksi, ${restored.budgets} anggaran, ${restored.savingsGoals} tujuan tabungan, ${restored.recurringRules} transaksi rutin.`
+          ? `Data dipulihkan: ${restored.accounts} rekening, ${restored.categories} kategori, ${restored.transactions} transaksi, ${restored.budgets} anggaran, ${restored.plans} rencana, ${restored.savingsGoals} tujuan tabungan, ${restored.recurringRules} transaksi rutin.`
           : "Data berhasil dipulihkan.",
       );
       setFile(null);

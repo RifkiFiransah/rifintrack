@@ -82,6 +82,33 @@ const budgetSchema = z.object({
   ),
 });
 
+const planSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  year: z.number().int().min(2020).max(2100),
+  month: z.number().int().min(1).max(12),
+  createdAt: dateString,
+  sections: z.array(
+    z.object({
+      id: z.string().min(1),
+      name: z.string().min(1),
+      position: z.number().int(),
+      createdAt: dateString,
+      items: z.array(
+        z.object({
+          id: z.string().min(1),
+          name: z.string().min(1),
+          kind: z.enum(["INCOME", "EXPENSE"]),
+          amount,
+          isDone: z.boolean(),
+          position: z.number().int(),
+          createdAt: dateString,
+        }),
+      ),
+    }),
+  ),
+});
+
 const goalSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -149,6 +176,7 @@ const backupSchema = z.object({
   categories: z.array(categorySchema),
   transactions: z.array(transactionSchema),
   budgets: z.array(budgetSchema),
+  plans: z.array(planSchema).default([]),
   savingsGoals: z.array(goalSchema),
   recurringRules: z.array(recurringRuleSchema),
 });
@@ -164,7 +192,7 @@ function day(value: Date) {
 }
 
 export async function exportBackup(userId: string) {
-  const [user, accounts, categories, transactions, budgets, goals, rules] =
+  const [user, accounts, categories, transactions, budgets, plans, goals, rules] =
     await Promise.all([
       prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -183,6 +211,18 @@ export async function exportBackup(userId: string) {
       prisma.budget.findMany({
         where: { userId },
         include: { categoryLimits: true },
+        orderBy: [{ year: "asc" }, { month: "asc" }],
+      }),
+      prisma.plan.findMany({
+        where: { userId },
+        include: {
+          sections: {
+            orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+            include: {
+              items: { orderBy: [{ position: "asc" }, { createdAt: "asc" }] },
+            },
+          },
+        },
         orderBy: [{ year: "asc" }, { month: "asc" }],
       }),
       prisma.savingsGoal.findMany({
@@ -260,6 +300,28 @@ export async function exportBackup(userId: string) {
         categoryId: limit.categoryId,
         limitAmount: Number(limit.limitAmount),
         createdAt: iso(limit.createdAt)!,
+      })),
+    })),
+    plans: plans.map((plan) => ({
+      id: plan.id,
+      name: plan.name,
+      year: plan.year,
+      month: plan.month,
+      createdAt: iso(plan.createdAt)!,
+      sections: plan.sections.map((section) => ({
+        id: section.id,
+        name: section.name,
+        position: section.position,
+        createdAt: iso(section.createdAt)!,
+        items: section.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          kind: item.kind,
+          amount: Number(item.amount),
+          isDone: item.isDone,
+          position: item.position,
+          createdAt: iso(item.createdAt)!,
+        })),
       })),
     })),
     savingsGoals: goals.map((goal) => ({
@@ -341,6 +403,7 @@ export async function restoreBackup(userId: string, raw: unknown) {
         where: { budget: { userId } },
       });
       await tx.budget.deleteMany({ where: { userId } });
+      await tx.plan.deleteMany({ where: { userId } });
       await tx.account.deleteMany({ where: { userId } });
       await tx.category.deleteMany({ where: { userId } });
 
@@ -455,6 +518,38 @@ export async function restoreBackup(userId: string, raw: unknown) {
         }
       }
 
+      for (const plan of backup.plans) {
+        await tx.plan.create({
+          data: {
+            id: plan.id,
+            userId,
+            name: plan.name,
+            year: plan.year,
+            month: plan.month,
+            createdAt: new Date(plan.createdAt),
+            sections: {
+              create: plan.sections.map((section) => ({
+                id: section.id,
+                name: section.name,
+                position: section.position,
+                createdAt: new Date(section.createdAt),
+                items: {
+                  create: section.items.map((item) => ({
+                    id: item.id,
+                    name: item.name,
+                    kind: item.kind,
+                    amount: BigInt(item.amount),
+                    isDone: item.isDone,
+                    position: item.position,
+                    createdAt: new Date(item.createdAt),
+                  })),
+                },
+              })),
+            },
+          },
+        });
+      }
+
       for (const goal of backup.savingsGoals) {
         await tx.savingsGoal.create({
           data: {
@@ -533,6 +628,7 @@ export async function restoreBackup(userId: string, raw: unknown) {
     categories: backup.categories.length,
     transactions: backup.transactions.length,
     budgets: backup.budgets.length,
+    plans: backup.plans.length,
     savingsGoals: backup.savingsGoals.length,
     recurringRules: backup.recurringRules.length,
   };

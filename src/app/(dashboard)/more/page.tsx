@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import {
   BookOpen,
   ChevronRight,
+  ClipboardList,
   Database,
   FileText,
-  Lightbulb,
   Repeat,
   Tags,
   Wallet,
@@ -43,10 +43,10 @@ const LINKS = [
     icon: Repeat,
   },
   {
-    href: "/insights",
-    label: "Insight",
-    description: "Analisis pengeluaran dan rekomendasi keuangan.",
-    icon: Lightbulb,
+    href: "/plan",
+    label: "Rencana",
+    description: "Susun rencana pemasukan dan pengeluaran bulanan.",
+    icon: ClipboardList,
   },
   {
     href: "/reports",

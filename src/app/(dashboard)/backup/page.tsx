@@ -29,8 +29,8 @@ export default async function BackupPage() {
             <h2 className="text-base font-semibold text-text">Unduh backup</h2>
           </div>
           <p className="mt-2 text-sm text-text-secondary">
-            File berisi rekening, kategori, transaksi, anggaran, tabungan, dan
-            transaksi rutin. Simpan file di tempat yang aman.
+            File berisi rekening, kategori, transaksi, anggaran, rencana,
+            tabungan, dan transaksi rutin. Simpan file di tempat yang aman.
           </p>
           <a
             href="/api/backup"

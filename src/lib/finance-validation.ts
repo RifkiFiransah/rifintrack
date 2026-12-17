@@ -204,3 +204,31 @@ export const notificationUpdateSchema = z.object({
   read: z.boolean().optional(),
 });
 
+export const planCreateSchema = z.object({
+  name: z.string().trim().min(1).max(100).optional(),
+  year: yearSchema,
+  month: monthSchema,
+});
+
+export const planSectionCreateSchema = z.object({
+  name: z.string().trim().min(1, "Nama bagian wajib diisi").max(100),
+});
+
+export const planSectionUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Nama bagian wajib diisi").max(100).optional(),
+});
+
+export const planItemCreateSchema = z.object({
+  name: z.string().trim().min(1, "Nama item wajib diisi").max(120),
+  kind: z.enum(["INCOME", "EXPENSE"]),
+  amount: z.coerce.number().int().min(0, "Nominal tidak boleh negatif").max(maxAmount),
+  isDone: z.boolean().optional(),
+});
+
+export const planItemUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Nama item wajib diisi").max(120).optional(),
+  kind: z.enum(["INCOME", "EXPENSE"]).optional(),
+  amount: z.coerce.number().int().min(0, "Nominal tidak boleh negatif").max(maxAmount).optional(),
+  isDone: z.boolean().optional(),
+});
+
