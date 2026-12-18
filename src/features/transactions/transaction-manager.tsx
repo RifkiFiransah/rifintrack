@@ -37,6 +37,15 @@ const TYPE_LABELS: Record<string, string> = {
   REFUND: "Refund",
 };
 
+type AccountType = AccountView["type"];
+
+const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
+  BANK: "Bank",
+  E_WALLET: "E-Wallet",
+  CASH: "Tunai",
+  OTHER: "Lainnya",
+};
+
 export function TransactionManager({
   accounts,
   categories,
@@ -58,9 +67,13 @@ export function TransactionManager({
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<FilterType>("ALL");
   const [filterCategory, setFilterCategory] = useState("ALL");
+  const [filterAccountType, setFilterAccountType] = useState<"ALL" | AccountType>("ALL");
   const [periodMode, setPeriodMode] = useState<DateFilterMode>(dateFilter.mode);
 
   const activeAccounts = accounts.filter((account) => !account.isArchived);
+  const accountTypeById = new Map(
+    accounts.map((account) => [account.id, account.type]),
+  );
   const filterCategories = categories
     .filter((category) => !category.isArchived)
     .sort((a, b) => a.name.localeCompare(b.name, "id"));
@@ -153,6 +166,18 @@ export function TransactionManager({
     if (filterType !== "ALL" && transaction.type !== filterType) return false;
     if (filterCategory !== "ALL" && transaction.categoryId !== filterCategory) {
       return false;
+    }
+    if (filterAccountType !== "ALL") {
+      const accountIds = [
+        transaction.accountId,
+        transaction.sourceAccountId,
+        transaction.destinationAccountId,
+      ].filter((id): id is string => Boolean(id));
+      if (
+        !accountIds.some((id) => accountTypeById.get(id) === filterAccountType)
+      ) {
+        return false;
+      }
     }
     const query = search.trim().toLowerCase();
     if (!query) return true;
@@ -496,6 +521,21 @@ export function TransactionManager({
                   </option>
                 ))}
             </optgroup>
+          </Select>
+          <Select
+            value={filterAccountType}
+            onChange={(event) =>
+              setFilterAccountType(event.target.value as "ALL" | AccountType)
+            }
+            aria-label="Filter kategori rekening"
+            className="sm:w-44"
+          >
+            <option value="ALL">Semua kategori rekening</option>
+            {(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map((value) => (
+              <option key={value} value={value}>
+                {ACCOUNT_TYPE_LABELS[value]}
+              </option>
+            ))}
           </Select>
           <Select
             value={filterType}
