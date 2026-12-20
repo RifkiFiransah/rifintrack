@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { StatCard } from "@/components/ui/stat-card";
 import { formatRupiah, parseRupiahInput } from "@/lib/money";
@@ -152,9 +153,8 @@ function PlanSectionCard({
                     <option value="EXPENSE">Pengeluaran</option>
                     <option value="INCOME">Pemasukan</option>
                   </Select>
-                  <Input
+                  <MoneyInput
                     aria-label="Nominal item"
-                    inputMode="numeric"
                     value={editAmount}
                     onChange={(event) => setEditAmount(event.target.value)}
                   />
@@ -283,9 +283,8 @@ function PlanSectionCard({
           <option value="EXPENSE">Pengeluaran</option>
           <option value="INCOME">Pemasukan</option>
         </Select>
-        <Input
+        <MoneyInput
           aria-label={`Nominal item baru di ${section.name}`}
-          inputMode="numeric"
           placeholder="Nominal"
           value={amount}
           required

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { PaginatedList } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { compareText, SortSelect, useSorted, type SortOption } from "@/components/ui/sort";
@@ -386,9 +387,8 @@ export function BudgetManager({
             <label htmlFor="budget-amount" className="block text-sm font-medium text-text">
               Limit
             </label>
-            <Input
+            <MoneyInput
               id="budget-amount"
-              inputMode="numeric"
               placeholder="0"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
