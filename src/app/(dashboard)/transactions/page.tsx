@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { TransactionAccountBalances } from "@/features/transactions/transaction-account-balances";
+import { TransactionBudgetCard } from "@/features/transactions/transaction-budget-card";
 import { TransactionManager } from "@/features/transactions/transaction-manager";
 import { getSession } from "@/lib/auth";
 import {
@@ -9,6 +11,7 @@ import {
   utcToday,
 } from "@/lib/date-range";
 import { listAccounts } from "@/services/account.service";
+import { getBudget } from "@/services/budget.service";
 import { listCategories } from "@/services/category.service";
 import { listTransactions } from "@/services/transaction.service";
 
@@ -32,8 +35,9 @@ export default async function TransactionsPage({
   const params = await searchParams;
   const dateFilter = resolveDateFilter(params);
   const range = getDateFilterRange(dateFilter);
+  const now = utcToday();
 
-  const [accounts, categories, transactions] = await Promise.all([
+  const [accounts, categories, transactions, budget] = await Promise.all([
     listAccounts(session.user.id),
     listCategories(session.user.id),
     listTransactions(session.user.id, {
@@ -41,9 +45,10 @@ export default async function TransactionsPage({
       from: range.from,
       to: range.to,
     }),
+    getBudget(session.user.id, now.getUTCFullYear(), now.getUTCMonth() + 1),
   ]);
 
-  const today = toIsoDate(utcToday());
+  const today = toIsoDate(now);
 
   return (
     <div className="space-y-6">
@@ -53,6 +58,9 @@ export default async function TransactionsPage({
           Catat pemasukan, pengeluaran, dan transfer antar rekening.
         </p>
       </div>
+
+      <TransactionBudgetCard budget={budget} />
+      <TransactionAccountBalances accounts={accounts} />
 
       <TransactionManager
         accounts={accounts}
