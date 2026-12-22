@@ -83,6 +83,33 @@ export async function listAccounts(userId: string): Promise<AccountView[]> {
   );
 }
 
+export async function getAccount(
+  userId: string,
+  accountId: string,
+): Promise<AccountView | null> {
+  const account = await prisma.account.findFirst({
+    where: { id: accountId, userId },
+  });
+
+  if (!account) return null;
+
+  const sums = await prisma.ledgerEntry.groupBy({
+    by: ["direction"],
+    where: { accountId },
+    _sum: { amount: true },
+  });
+
+  const net = netByAccount(
+    sums.map((row) => ({
+      accountId,
+      direction: row.direction,
+      amount: row._sum.amount ?? 0n,
+    })),
+  );
+
+  return toView(account, account.openingBalance + (net.get(accountId) ?? 0n));
+}
+
 export async function getAccountBalance(userId: string, accountId: string) {
   const account = await prisma.account.findFirst({
     where: { id: accountId, userId },
