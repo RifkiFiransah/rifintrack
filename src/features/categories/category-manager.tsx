@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -68,20 +69,31 @@ function CategoryGroup({
               }`}
             >
               <div className="flex min-w-0 items-center gap-2">
-                <p className="truncate text-sm font-medium text-text">
+                <Link
+                  href={`/categories/${category.id}`}
+                  className="truncate text-sm font-medium text-text hover:text-primary"
+                >
                   {category.name}
-                </p>
+                </Link>
                 {category.isDefault ? <Badge>Default</Badge> : null}
                 {category.isArchived ? <Badge tone="warning">Arsip</Badge> : null}
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={pending}
-                onClick={() => onToggle(category)}
-              >
-                {category.isArchived ? "Aktifkan" : "Arsipkan"}
-              </Button>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href={`/categories/${category.id}`}
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text shadow-sm transition hover:border-border-strong hover:bg-surface-muted"
+                >
+                  Detail
+                </Link>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() => onToggle(category)}
+                >
+                  {category.isArchived ? "Aktifkan" : "Arsipkan"}
+                </Button>
+              </div>
             </li>
           ))}
         </PaginatedList>

@@ -49,6 +49,17 @@ export async function listCategories(
   return categories.map(toView);
 }
 
+export async function getCategory(
+  userId: string,
+  categoryId: string,
+): Promise<CategoryView | null> {
+  const category = await prisma.category.findFirst({
+    where: { id: categoryId, userId },
+  });
+
+  return category ? toView(category) : null;
+}
+
 export async function createCategory(
   userId: string,
   input: CategoryCreateInput,
