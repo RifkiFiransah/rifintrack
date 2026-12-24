@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Check, CheckCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PaginatedList } from "@/components/ui/pagination";
@@ -137,6 +138,7 @@ export function NotificationManager({
             disabled={pending || unreadCount === 0}
             onClick={markAllRead}
           >
+            <CheckCheck className="h-4 w-4" aria-hidden="true" />
             Tandai semua dibaca
           </Button>
         </div>
@@ -194,10 +196,11 @@ export function NotificationManager({
                 <Button
                   type="button"
                   variant="secondary"
-                  className="h-8 px-3 text-xs"
+                  size="sm"
                   disabled={pending}
                   onClick={() => markRead(notification)}
                 >
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   Tandai dibaca
                 </Button>
               )}

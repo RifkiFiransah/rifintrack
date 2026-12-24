@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -114,11 +115,12 @@ function PlanSectionCard({
         </div>
         <Button
           type="button"
-          variant="secondary"
-          className="h-8 px-3 text-xs"
+          variant="danger"
+          size="sm"
           disabled={pending}
           onClick={handleDeleteSection}
         >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           Hapus bagian
         </Button>
       </div>
@@ -160,18 +162,20 @@ function PlanSectionCard({
                   />
                   <Button
                     type="submit"
-                    className="h-10 px-3 text-xs"
+                    className="px-3"
                     disabled={pending}
                   >
+                    <Check className="h-4 w-4" aria-hidden="true" />
                     Simpan
                   </Button>
                   <Button
                     type="button"
-                    variant="secondary"
-                    className="h-10 px-3 text-xs"
+                    variant="neutral"
+                    className="px-3"
                     disabled={pending}
                     onClick={cancelEdit}
                   >
+                    <X className="h-4 w-4" aria-hidden="true" />
                     Batal
                   </Button>
                 </form>
@@ -215,19 +219,21 @@ function PlanSectionCard({
                     <Button
                       type="button"
                       variant="secondary"
-                      className="h-8 px-3 text-xs"
+                      size="sm"
                       disabled={pending}
                       onClick={() => startEdit(item)}
                     >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       Ubah
                     </Button>
                     <Button
                       type="button"
-                      variant="secondary"
-                      className="h-8 px-3 text-xs"
+                      variant="danger"
+                      size="sm"
                       disabled={pending}
                       onClick={() => onDeleteItem(item.id)}
                     >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Hapus
                     </Button>
                   </div>
@@ -290,7 +296,8 @@ function PlanSectionCard({
           required
           onChange={(event) => setAmount(event.target.value)}
         />
-        <Button type="submit" className="h-10" disabled={pending}>
+        <Button type="submit" disabled={pending}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Tambah item
         </Button>
       </form>
@@ -428,6 +435,7 @@ export function PlanManager({
 
         <div className="mt-4">
           <Button type="button" disabled={pending} onClick={handleCreate}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
             {pending ? "Memproses..." : "Buat rencana"}
           </Button>
         </div>
@@ -513,10 +521,11 @@ export function PlanManager({
       <div className="flex justify-end">
         <Button
           type="button"
-          variant="secondary"
+          variant="danger"
           disabled={pending}
           onClick={handleDeletePlan}
         >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
           Hapus rencana
         </Button>
       </div>

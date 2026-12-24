@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -254,6 +255,7 @@ export function BudgetManager({
             </Button>
           </form>
           <Button type="button" variant="secondary" disabled={pending} onClick={handleCopy}>
+            <Copy className="h-4 w-4" aria-hidden="true" />
             Salin dari bulan sebelumnya
           </Button>
         </div>
@@ -282,6 +284,7 @@ export function BudgetManager({
             disabled={pending}
             onClick={handleCopy}
           >
+            <Copy className="h-4 w-4" aria-hidden="true" />
             Salin dari bulan sebelumnya
           </Button>
         </div>
@@ -361,22 +364,25 @@ export function BudgetManager({
               <div className="flex gap-2">
                 <Button
                   type="button"
-                  className="h-8 flex-1 px-3 text-xs"
+                  size="sm"
+                  className="flex-1"
                   disabled={creatingCategory}
                   onClick={() => void handleCreateCategory()}
                 >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   {creatingCategory ? "Menambah..." : "Tambah kategori"}
                 </Button>
                 <Button
                   type="button"
-                  variant="secondary"
-                  className="h-8 px-3 text-xs"
+                  variant="neutral"
+                  size="sm"
                   disabled={creatingCategory}
                   onClick={() => {
                     setShowNewCategory(false);
                     setNewCategoryName("");
                   }}
                 >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                   Batal
                 </Button>
               </div>
@@ -444,19 +450,21 @@ export function BudgetManager({
                       <Button
                         type="button"
                         variant="secondary"
-                        className="h-8 px-3 text-xs"
+                        size="sm"
                         disabled={pending}
                         onClick={() => handleEdit(item.categoryId, item.limit)}
                       >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         Ubah
                       </Button>
                       <Button
                         type="button"
-                        variant="secondary"
-                        className="h-8 px-3 text-xs"
+                        variant="danger"
+                        size="sm"
                         disabled={pending}
                         onClick={() => handleDeleteLimit(item.categoryId)}
                       >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Hapus
                       </Button>
                     </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Ban } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -667,11 +668,12 @@ export function TransactionManager({
                       {canVoid ? (
                         <Button
                           type="button"
-                          variant="secondary"
-                          className="h-8 px-3 text-xs"
+                          variant="danger"
+                          size="sm"
                           disabled={pending}
                           onClick={() => handleVoid(transaction)}
                         >
+                          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                           Void
                         </Button>
                       ) : null}

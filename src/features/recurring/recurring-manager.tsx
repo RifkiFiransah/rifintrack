@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Play, Power, SkipForward } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -485,11 +486,12 @@ export function RecurringManager({
                 </div>
                 <Button
                   type="button"
-                  variant="secondary"
-                  className="h-8 px-3 text-xs"
+                  variant={rule.isActive ? "warning" : "success"}
+                  size="sm"
                   disabled={pending}
                   onClick={() => toggleRule(rule)}
                 >
+                  <Power className="h-3.5 w-3.5" aria-hidden="true" />
                   {rule.isActive ? "Nonaktifkan" : "Aktifkan"}
                 </Button>
               </div>
@@ -536,7 +538,7 @@ export function RecurringManager({
                           <div className="flex items-center gap-2">
                             <Button
                               type="button"
-                              className="h-8 px-3 text-xs"
+                              size="sm"
                               disabled={
                                 pending ||
                                 busyOccurrence === occurrence.id ||
@@ -547,17 +549,19 @@ export function RecurringManager({
                                 handleOccurrence(occurrence.id, "post")
                               }
                             >
+                              <Play className="h-3.5 w-3.5" aria-hidden="true" />
                               Posting
                             </Button>
                             <Button
                               type="button"
-                              variant="secondary"
-                              className="h-8 px-3 text-xs"
+                              variant="neutral"
+                              size="sm"
                               disabled={pending || busyOccurrence === occurrence.id}
                               onClick={() =>
                                 handleOccurrence(occurrence.id, "skip")
                               }
                             >
+                              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
                               Lewati
                             </Button>
                           </div>

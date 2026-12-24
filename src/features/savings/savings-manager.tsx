@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CheckCircle2, RotateCcw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -367,11 +368,16 @@ export function SavingsManager({
                     </div>
                     <Button
                       type="button"
-                      variant="secondary"
-                      className="h-8 px-3 text-xs"
+                      variant={goal.isCompleted ? "neutral" : "success"}
+                      size="sm"
                       disabled={pending}
                       onClick={() => handleToggleComplete(goal)}
                     >
+                      {goal.isCompleted ? (
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
                       {goal.isCompleted ? "Buka lagi" : "Tandai selesai"}
                     </Button>
                   </div>
@@ -430,13 +436,15 @@ export function SavingsManager({
                               </span>
                               <Button
                                 type="button"
-                                variant="secondary"
-                                className="h-7 px-2 text-xs"
+                                variant="danger"
+                                size="sm"
+                                className="px-2"
                                 disabled={pending}
                                 onClick={() =>
                                   handleDeleteMovement(goal.id, movement.id)
                                 }
                               >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 Hapus
                               </Button>
                             </div>
