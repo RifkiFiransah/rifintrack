@@ -4,7 +4,7 @@ export function Select({ className = "", ...props }: SelectHTMLAttributes<HTMLSe
   return (
     <select
       {...props}
-      className={`h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-text shadow-sm outline-none transition hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`select-control h-10 w-full cursor-pointer appearance-none rounded-xl border border-border bg-surface py-0 pl-3.5 pr-9 text-sm text-text shadow-sm outline-none transition-all duration-150 hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border ${className}`}
     />
   );
 }

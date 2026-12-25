@@ -102,7 +102,7 @@ export function ProfileManager({
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
-      <form onSubmit={handleProfileSubmit} className="space-y-4 card p-6">
+      <form onSubmit={handleProfileSubmit} className="form-card">
         <div>
           <h2 className="text-base font-semibold text-text">Informasi akun</h2>
           <p className="mt-1 text-sm text-text-secondary">
@@ -170,7 +170,7 @@ export function ProfileManager({
         </Button>
       </form>
 
-      <form onSubmit={handlePasswordSubmit} className="space-y-4 card p-6">
+      <form onSubmit={handlePasswordSubmit} className="form-card">
         <div>
           <h2 className="text-base font-semibold text-text">Keamanan</h2>
           <p className="mt-1 text-sm text-text-secondary">

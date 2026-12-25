@@ -261,7 +261,7 @@ export function TransactionManager({
     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
       <form
         onSubmit={handleCreate}
-        className="space-y-4 self-start card p-6"
+        className="form-card self-start"
       >
         <h2 className="text-sm font-semibold text-text">Catat transaksi</h2>
 
@@ -400,7 +400,7 @@ export function TransactionManager({
         <form
           action="/transactions"
           method="get"
-          className="flex flex-wrap items-end gap-3 card p-5"
+          className="form-bar"
         >
           <div className="space-y-1.5">
             <label htmlFor="tx-period" className="block text-sm font-medium text-text">

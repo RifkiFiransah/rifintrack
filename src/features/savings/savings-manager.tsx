@@ -193,7 +193,7 @@ export function SavingsManager({
         <div className="space-y-6">
           <form
             onSubmit={handleCreateGoal}
-            className="space-y-4 card p-6"
+            className="form-card"
           >
             <h2 className="text-sm font-semibold text-text">Tujuan baru</h2>
 
@@ -250,7 +250,7 @@ export function SavingsManager({
 
           <form
             onSubmit={handleMovement}
-            className="space-y-4 card p-6"
+            className="form-card"
           >
             <h2 className="text-sm font-semibold text-text">
               Catat pergerakan

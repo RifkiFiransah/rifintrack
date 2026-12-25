@@ -202,7 +202,7 @@ export function CategoryDetail({
       <form
         action={`/categories/${category.id}`}
         method="get"
-        className="flex flex-wrap items-end gap-3 card p-5"
+        className="form-bar"
       >
         <div className="space-y-1.5">
           <label

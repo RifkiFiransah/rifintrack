@@ -61,14 +61,19 @@ export function MoneyInput({
           onChange?.(event);
         }}
       />
-      <p
-        aria-live="polite"
-        className={`mt-1 text-xs ${
-          amount > 0 ? "text-text-secondary" : "text-text-muted"
-        }`}
-      >
-        {amount > 0 ? `Pratinjau: ${formatRupiah(amount)}` : "Masukkan nominal"}
-      </p>
+      {amount > 0 ? (
+        <p
+          aria-live="polite"
+          className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary"
+        >
+          Pratinjau
+          <span className="font-semibold">{formatRupiah(amount)}</span>
+        </p>
+      ) : (
+        <p aria-live="polite" className="mt-1 text-xs text-text-muted">
+          Masukkan nominal angka
+        </p>
+      )}
     </div>
   );
 }

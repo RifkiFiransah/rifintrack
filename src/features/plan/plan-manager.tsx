@@ -471,7 +471,7 @@ export function PlanManager({
 
       <form
         onSubmit={handleAddSection}
-        className="flex flex-wrap items-end gap-3 card p-5"
+        className="form-bar"
       >
         <div className="min-w-56 flex-1 space-y-1.5">
           <label

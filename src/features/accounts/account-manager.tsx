@@ -124,7 +124,7 @@ export function AccountManager({ accounts }: { accounts: AccountView[] }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
       <form
         onSubmit={handleCreate}
-        className="space-y-4 card p-6"
+        className="form-card self-start"
       >
         <h2 className="text-sm font-semibold text-text">Tambah rekening</h2>
 

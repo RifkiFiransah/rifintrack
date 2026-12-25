@@ -80,7 +80,7 @@ export default async function ReportsPage({
       <form
         action="/reports"
         method="get"
-        className="flex flex-wrap items-end gap-3 card p-5"
+        className="form-bar"
       >
         <div className="space-y-1.5">
           <label htmlFor="report-period" className="block text-sm font-medium text-text">

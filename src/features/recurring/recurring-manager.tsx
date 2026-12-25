@@ -225,7 +225,7 @@ export function RecurringManager({
     <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 self-start card p-6"
+        className="form-card self-start"
       >
         <h2 className="text-sm font-semibold text-text">Transaksi rutin baru</h2>
 
