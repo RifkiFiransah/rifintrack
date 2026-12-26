@@ -8,7 +8,7 @@ export type ButtonVariant =
   | "success"
   | "neutral";
 
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
@@ -28,6 +28,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SIZES: Record<ButtonSize, string> = {
   sm: "h-8 gap-1.5 px-3 text-xs",
   md: "h-10 gap-2 px-4 text-sm",
+  lg: "h-12 gap-2 px-5 text-sm",
 };
 
 export function buttonClassName({
