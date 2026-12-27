@@ -20,6 +20,11 @@ import {
   WifiOff,
   type LucideIcon,
 } from "lucide-react";
+import { BackToTop } from "@/components/motion/back-to-top";
+import { Magnetic } from "@/components/motion/magnetic";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { SpotlightCard } from "@/components/motion/spotlight-card";
+import { TiltCard } from "@/components/motion/tilt-card";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonClassName } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
@@ -295,17 +300,19 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="max-w-3xl">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-        {eyebrow}
-      </p>
-      <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-text sm:text-3xl">
-        {title}
-      </h2>
-      <p className="mt-2.5 text-sm leading-relaxed text-text-secondary sm:text-base">
-        {description}
-      </p>
-    </div>
+    <ScrollReveal>
+      <div className="max-w-3xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          {eyebrow}
+        </p>
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-text sm:text-3xl">
+          {title}
+        </h2>
+        <p className="mt-2.5 text-sm leading-relaxed text-text-secondary sm:text-base">
+          {description}
+        </p>
+      </div>
+    </ScrollReveal>
   );
 }
 
@@ -409,22 +416,26 @@ export default async function Home() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               {session ? (
-                <Link
-                  href="/dashboard"
-                  className={buttonClassName({ size: "lg" })}
-                >
-                  Buka dashboard
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              ) : (
-                <>
+                <Magnetic>
                   <Link
-                    href="/register"
+                    href="/dashboard"
                     className={buttonClassName({ size: "lg" })}
                   >
-                    Mulai sekarang
+                    Buka dashboard
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
+                </Magnetic>
+              ) : (
+                <>
+                  <Magnetic>
+                    <Link
+                      href="/register"
+                      className={buttonClassName({ size: "lg" })}
+                    >
+                      Mulai sekarang
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </Magnetic>
                   <Link
                     href="/login"
                     className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-text shadow-sm transition hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -454,7 +465,7 @@ export default async function Home() {
             </ul>
           </div>
 
-          <div
+          <TiltCard
             role="img"
             aria-label="Ilustrasi tampilan dashboard RiFinTrack berisi ringkasan saldo, pemasukan, pengeluaran, progres anggaran, dan transaksi terbaru."
             className="card relative overflow-hidden p-5 sm:p-6"
@@ -568,22 +579,24 @@ export default async function Home() {
                 Ilustrasi tampilan dashboard RiFinTrack
               </p>
             </div>
-          </div>
+          </TiltCard>
         </section>
 
         <section aria-label="Ringkasan kemampuan RiFinTrack" className="border-y border-border/70 bg-surface/60">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-4 px-4 py-6 sm:px-6 lg:grid-cols-4">
-            {FACTS.map((fact) => (
-              <div key={fact.label} className="flex flex-col gap-0.5">
-                <span className="text-xl font-bold tabular-nums tracking-tight text-primary sm:text-2xl">
-                  {fact.value}
-                </span>
-                <span className="text-xs leading-relaxed text-text-secondary">
-                  {fact.label}
-                </span>
-              </div>
-            ))}
-          </div>
+          <ScrollReveal>
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-4 px-4 py-6 sm:px-6 lg:grid-cols-4">
+              {FACTS.map((fact) => (
+                <div key={fact.label} className="flex flex-col gap-0.5">
+                  <span className="text-xl font-bold tabular-nums tracking-tight text-primary sm:text-2xl">
+                    {fact.value}
+                  </span>
+                  <span className="text-xs leading-relaxed text-text-secondary">
+                    {fact.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
         </section>
 
         <section
@@ -596,40 +609,42 @@ export default async function Home() {
             description="Dari mencatat pengeluaran harian sampai menyusun laporan tahunan. Setiap layanan saling terhubung, jadi data yang kamu input sekali langsung memperbarui saldo, anggaran, tabungan, notifikasi, dan laporan."
           />
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map(({ icon: Icon, title, description, points }) => (
-              <article key={title} className="card card-hover flex flex-col p-5">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <Icon
-                      className="h-5 w-5"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <h3 className="text-sm font-semibold text-text">{title}</h3>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                  {description}
-                </p>
-                <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
-                  {points.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
-                    >
-                      <CircleCheck
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success"
-                        strokeWidth={2}
+          <ScrollReveal delay={80}>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map(({ icon: Icon, title, description, points }) => (
+                <TiltCard key={title} className="card flex flex-col p-5">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                      <Icon
+                        className="h-5 w-5"
+                        strokeWidth={1.8}
                         aria-hidden="true"
                       />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
+                    </span>
+                    <h3 className="text-sm font-semibold text-text">{title}</h3>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                    {description}
+                  </p>
+                  <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
+                    {points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
+                      >
+                        <CircleCheck
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </TiltCard>
+              ))}
+            </div>
+          </ScrollReveal>
         </section>
 
         <section
@@ -643,38 +658,40 @@ export default async function Home() {
               description="Mulai dari menyiapkan rekening, mencatat transaksi, lalu meninjau laporan. Kamu tidak harus menyelesaikan semuanya sekaligus; mulai dari kebutuhan yang paling mendesak."
             />
 
-            <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {STEPS.map(({ icon: Icon, title, description }, index) => (
-                <li key={title} className="relative">
-                  <div className="card card-hover flex h-full flex-col p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                        <Icon
-                          className="h-5 w-5"
-                          strokeWidth={1.8}
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="text-xs font-semibold tabular-nums text-text-muted">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3 className="mt-4 text-sm font-semibold text-text">
-                      {title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                      {description}
-                    </p>
-                  </div>
-                  {index < STEPS.length - 1 ? (
-                    <ArrowRight
-                      className="pointer-events-none absolute -right-3.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-border-strong lg:block"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ol>
+            <ScrollReveal delay={80}>
+              <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {STEPS.map(({ icon: Icon, title, description }, index) => (
+                  <li key={title} className="relative">
+                    <SpotlightCard className="card flex h-full flex-col p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                          <Icon
+                            className="h-5 w-5"
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="text-xs font-semibold tabular-nums text-text-muted">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 text-sm font-semibold text-text">
+                        {title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                        {description}
+                      </p>
+                    </SpotlightCard>
+                    {index < STEPS.length - 1 ? (
+                      <ArrowRight
+                        className="pointer-events-none absolute -right-3.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-border-strong lg:block"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </ScrollReveal>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-4 py-4 sm:px-5">
               <p className="max-w-2xl text-xs leading-relaxed text-text-secondary sm:text-sm">
@@ -703,25 +720,30 @@ export default async function Home() {
             description="RiFinTrack dirancang agar datamu rapi, aman, dan tetap bisa kamu akses kapan pun dibutuhkan."
           />
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {TRUST_POINTS.map(({ icon: Icon, title, description }) => (
-              <article key={title} className="card flex items-start gap-4 p-5">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                  <Icon
-                    className="h-5 w-5"
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-text">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-                    {description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ScrollReveal delay={80}>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {TRUST_POINTS.map(({ icon: Icon, title, description }) => (
+                <SpotlightCard
+                  key={title}
+                  className="card flex items-start gap-4 p-5"
+                >
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                    <Icon
+                      className="h-5 w-5"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-text">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                      {description}
+                    </p>
+                  </div>
+                </SpotlightCard>
+              ))}
+            </div>
+          </ScrollReveal>
         </section>
 
         <section
@@ -734,80 +756,88 @@ export default async function Home() {
             description="Belum menemukan jawaban yang kamu cari? Daftar dan jelajahi sendiri seluruh layanan RiFinTrack."
           />
 
-          <div className="mt-8 space-y-2.5">
-            {FAQ.map((item) => (
-              <details
-                key={item.question}
-                className="group rounded-xl border border-border bg-surface px-4 py-3 shadow-card open:border-border-strong sm:px-5"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-text [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <ChevronDown
-                    className="h-4 w-4 shrink-0 text-text-muted transition group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+          <ScrollReveal delay={80}>
+            <div className="mt-8 space-y-2.5">
+              {FAQ.map((item) => (
+                <details
+                  key={item.question}
+                  className="group rounded-xl border border-border bg-surface px-4 py-3 shadow-card open:border-border-strong sm:px-5"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-text [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-text-muted transition group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </ScrollReveal>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-          <div className="card relative overflow-hidden p-6 sm:p-9">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary-soft/80 blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-accent-soft/60 blur-2xl"
-            />
-            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-2xl">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                  Mulai hari ini
-                </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-text sm:text-3xl">
-                  Siap membuat keuanganmu lebih terarah?
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary sm:text-base">
-                  Buat akun, siapkan rekening pertama, lalu catat satu transaksi
-                  hari ini. Tinjau perkembanganmu setiap minggu lewat dashboard
-                  dan laporan.
-                </p>
+          <ScrollReveal>
+            <SpotlightCard className="card relative overflow-hidden p-6 sm:p-9">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary-soft/80 blur-2xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-accent-soft/60 blur-2xl"
+              />
+              <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="max-w-2xl">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Mulai hari ini
+                  </p>
+                  <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-text sm:text-3xl">
+                    Siap membuat keuanganmu lebih terarah?
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-text-secondary sm:text-base">
+                    Buat akun, siapkan rekening pertama, lalu catat satu
+                    transaksi hari ini. Tinjau perkembanganmu setiap minggu
+                    lewat dashboard dan laporan.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-3">
+                  {session ? (
+                    <Magnetic>
+                      <Link
+                        href="/dashboard"
+                        className={buttonClassName({ size: "lg" })}
+                      >
+                        Buka dashboard
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </Magnetic>
+                  ) : (
+                    <>
+                      <Magnetic>
+                        <Link
+                          href="/register"
+                          className={buttonClassName({ size: "lg" })}
+                        >
+                          Buat akun
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Magnetic>
+                      <Link
+                        href="/login"
+                        className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-text shadow-sm transition hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      >
+                        Sudah punya akun? Masuk
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-3">
-                {session ? (
-                  <Link
-                    href="/dashboard"
-                    className={buttonClassName({ size: "lg" })}
-                  >
-                    Buka dashboard
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <>
-                    <Link
-                      href="/register"
-                      className={buttonClassName({ size: "lg" })}
-                    >
-                      Buat akun
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href="/login"
-                      className="inline-flex h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-text shadow-sm transition hover:-translate-y-0.5 hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      Sudah punya akun? Masuk
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
+            </SpotlightCard>
+          </ScrollReveal>
         </section>
       </main>
 
@@ -891,6 +921,8 @@ export default async function Home() {
           </div>
         </div>
       </footer>
+
+      <BackToTop />
     </div>
   );
 }

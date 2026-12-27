@@ -223,6 +223,50 @@
     background-position: right 0.75rem center;
     background-size: 1rem;
   }
+
+  .spotlight-card {
+    position: relative;
+  }
+
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      300px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--color-primary) 16%, transparent),
+      transparent 68%
+    );
+    transition: opacity 200ms ease-out;
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 220ms ease-out;
+    will-change: transform;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 420ms ease-out,
+      transform 420ms ease-out;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -232,5 +276,26 @@
 
   .form-bar {
     padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .spotlight-card::before {
+    display: none;
+  }
+
+  .tilt-card {
+    transform: none !important;
+    transition: none;
   }
 }
