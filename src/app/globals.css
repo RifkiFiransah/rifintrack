@@ -267,6 +267,69 @@
     opacity: 1;
     transform: none;
   }
+
+  .pinned-section {
+    position: relative;
+  }
+
+  .pinned-viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pinned-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pinned-track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+  }
+}
+
+.typewriter-caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.12em;
+  border-radius: 999px;
+  background-color: currentColor;
+  vertical-align: -0.05em;
+  animation: typewriter-blink 1s steps(1) infinite;
+}
+
+@keyframes typewriter-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pinned-section.is-pinned .pinned-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100dvh;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .pinned-section.is-pinned .pinned-viewport {
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -297,5 +360,9 @@
   .tilt-card {
     transform: none !important;
     transition: none;
+  }
+
+  .typewriter-caret {
+    animation: none;
   }
 }

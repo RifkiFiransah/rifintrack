@@ -22,9 +22,13 @@ import {
 } from "lucide-react";
 import { BackToTop } from "@/components/motion/back-to-top";
 import { Magnetic } from "@/components/motion/magnetic";
+import { Parallax } from "@/components/motion/parallax";
+import { PinnedHorizontal } from "@/components/motion/pinned-horizontal";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { TiltCard } from "@/components/motion/tilt-card";
+import { Typewriter } from "@/components/motion/typewriter";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { buttonClassName } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
@@ -36,6 +40,13 @@ export const metadata: Metadata = {
   description:
     "RiFinTrack adalah aplikasi keuangan pribadi untuk mencatat transaksi, mengelola rekening, menyusun anggaran, memantau tabungan, dan membaca laporan keuangan dari satu tempat.",
 };
+
+const HERO_TYPED_WORDS = [
+  "tenang.",
+  "terarah.",
+  "terkendali.",
+  "tercatat rapi.",
+];
 
 const NAV_LINKS = [
   { href: "#layanan", label: "Layanan" },
@@ -322,6 +333,8 @@ export default async function Home() {
 
   return (
     <div className="min-h-dvh">
+      <ScrollProgress />
+
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="flex min-w-0 items-center gap-3">
@@ -392,7 +405,26 @@ export default async function Home() {
       </header>
 
       <main>
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-20">
+        <section className="relative isolate mx-auto grid w-full max-w-6xl items-center gap-10 overflow-hidden px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-20">
+          <Parallax
+            speed={0.16}
+            className="pointer-events-none absolute -left-24 top-6 -z-10"
+          >
+            <div
+              aria-hidden="true"
+              className="h-72 w-72 rounded-full bg-primary-soft/60 blur-3xl"
+            />
+          </Parallax>
+          <Parallax
+            speed={-0.1}
+            className="pointer-events-none absolute -right-16 bottom-0 -z-10"
+          >
+            <div
+              aria-hidden="true"
+              className="h-80 w-80 rounded-full bg-accent-soft/50 blur-3xl"
+            />
+          </Parallax>
+
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
@@ -406,7 +438,13 @@ export default async function Home() {
             </div>
 
             <h1 className="mt-5 max-w-xl text-3xl font-bold leading-tight tracking-tight text-text sm:text-4xl lg:text-[2.6rem]">
-              Kelola uangmu dengan tenang, terarah, dan tercatat rapi.
+              Kelola uangmu dengan{" "}
+              <span className="sr-only">
+                tenang, terarah, terkendali, dan tercatat rapi.
+              </span>
+              <span aria-hidden="true" className="mt-1 block text-primary">
+                <Typewriter words={HERO_TYPED_WORDS} />
+              </span>
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-text-secondary">
               RiFinTrack menyatukan pencatatan transaksi, rekening, anggaran,
@@ -465,11 +503,12 @@ export default async function Home() {
             </ul>
           </div>
 
-          <TiltCard
-            role="img"
-            aria-label="Ilustrasi tampilan dashboard RiFinTrack berisi ringkasan saldo, pemasukan, pengeluaran, progres anggaran, dan transaksi terbaru."
-            className="card relative overflow-hidden p-5 sm:p-6"
-          >
+          <Parallax speed={0.05}>
+            <TiltCard
+              role="img"
+              aria-label="Ilustrasi tampilan dashboard RiFinTrack berisi ringkasan saldo, pemasukan, pengeluaran, progres anggaran, dan transaksi terbaru."
+              className="card relative overflow-hidden p-5 sm:p-6"
+            >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary-soft/70 blur-2xl"
@@ -579,7 +618,8 @@ export default async function Home() {
                 Ilustrasi tampilan dashboard RiFinTrack
               </p>
             </div>
-          </TiltCard>
+            </TiltCard>
+          </Parallax>
         </section>
 
         <section aria-label="Ringkasan kemampuan RiFinTrack" className="border-y border-border/70 bg-surface/60">
@@ -647,68 +687,81 @@ export default async function Home() {
           </ScrollReveal>
         </section>
 
-        <section
+        <PinnedHorizontal
           id="alur"
-          className="scroll-mt-28 border-y border-border/70 bg-surface/50"
-        >
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          className="border-y border-border/70 bg-surface/50"
+          header={
             <SectionHeading
               eyebrow="Cara kerja"
               title="Alur mudah memakai RiFinTrack"
               description="Mulai dari menyiapkan rekening, mencatat transaksi, lalu meninjau laporan. Kamu tidak harus menyelesaikan semuanya sekaligus; mulai dari kebutuhan yang paling mendesak."
             />
-
-            <ScrollReveal delay={80}>
-              <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                {STEPS.map(({ icon: Icon, title, description }, index) => (
-                  <li key={title} className="relative">
-                    <SpotlightCard className="card flex h-full flex-col p-4">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                          <Icon
-                            className="h-5 w-5"
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span className="text-xs font-semibold tabular-nums text-text-muted">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                      <h3 className="mt-4 text-sm font-semibold text-text">
-                        {title}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                        {description}
-                      </p>
-                    </SpotlightCard>
-                    {index < STEPS.length - 1 ? (
-                      <ArrowRight
-                        className="pointer-events-none absolute -right-3.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-border-strong lg:block"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            </ScrollReveal>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-4 py-4 sm:px-5">
-              <p className="max-w-2xl text-xs leading-relaxed text-text-secondary sm:text-sm">
+          }
+          footer={
+            <div className="rounded-2xl border border-border bg-surface px-4 py-4 sm:px-5">
+              <p className="text-xs leading-relaxed text-text-secondary sm:text-sm">
                 Setiap transaksi yang kamu catat langsung memperbarui saldo
                 rekening, anggaran, tabungan, notifikasi, hingga laporan. Cukup
                 catat sekali, sisanya otomatis mengikuti.
               </p>
-              <Link
-                href={session ? "/transactions" : "/register"}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:text-primary-hover"
-              >
-                {session ? "Catat transaksi" : "Mulai mencatat"}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
             </div>
-          </div>
-        </section>
+          }
+        >
+          {STEPS.map(({ icon: Icon, title, description }, index) => (
+            <SpotlightCard
+              key={title}
+              className="card flex w-[min(82vw,21rem)] shrink-0 snap-start flex-col p-5 lg:w-[24rem] lg:p-6"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <Icon
+                    className="h-5 w-5"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
+                  Langkah {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <h3 className="mt-5 text-base font-semibold text-text">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                {description}
+              </p>
+            </SpotlightCard>
+          ))}
+
+          <SpotlightCard className="card flex w-[min(82vw,21rem)] shrink-0 snap-start flex-col justify-between p-5 lg:w-[24rem] lg:p-6">
+            <div>
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-success-soft text-success-text">
+                <CircleCheck
+                  className="h-5 w-5"
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              </span>
+              <h3 className="mt-5 text-base font-semibold text-text">
+                Siap mulai mencatat?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                Buat akun, siapkan rekening pertama, lalu catat satu transaksi
+                hari ini. Perkembanganmu bisa ditinjau kapan pun lewat dashboard
+                dan laporan.
+              </p>
+            </div>
+            <div className="mt-6">
+              <Magnetic>
+                <Link
+                  href={session ? "/transactions" : "/register"}
+                  className={buttonClassName()}
+                >
+                  {session ? "Catat transaksi" : "Mulai sekarang"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Magnetic>
+            </div>
+          </SpotlightCard>
+        </PinnedHorizontal>
 
         <section
           id="keamanan"
@@ -782,14 +835,24 @@ export default async function Home() {
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
           <ScrollReveal>
             <SpotlightCard className="card relative overflow-hidden p-6 sm:p-9">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary-soft/80 blur-2xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-accent-soft/60 blur-2xl"
-              />
+              <Parallax
+                speed={0.18}
+                className="pointer-events-none absolute -right-20 -top-20"
+              >
+                <div
+                  aria-hidden="true"
+                  className="h-56 w-56 rounded-full bg-primary-soft/80 blur-2xl"
+                />
+              </Parallax>
+              <Parallax
+                speed={-0.12}
+                className="pointer-events-none absolute -bottom-24 -left-16"
+              >
+                <div
+                  aria-hidden="true"
+                  className="h-56 w-56 rounded-full bg-accent-soft/60 blur-2xl"
+                />
+              </Parallax>
               <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
