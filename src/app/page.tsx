@@ -55,11 +55,36 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-const FACTS = [
-  { value: "16", label: "Kategori bawaan siap pakai" },
-  { value: "4", label: "Periode laporan keuangan" },
-  { value: "3", label: "Format ekspor: CSV, Excel, PDF" },
-  { value: "PWA", label: "Bisa dipasang & dipakai offline" },
+const FACTS: {
+  icon: LucideIcon;
+  value: string;
+  label: string;
+  detail: string;
+}[] = [
+  {
+    icon: Tags,
+    value: "16",
+    label: "Kategori bawaan siap pakai",
+    detail: "11 kategori pengeluaran dan 5 kategori pemasukan.",
+  },
+  {
+    icon: ChartColumn,
+    value: "4",
+    label: "Periode laporan keuangan",
+    detail: "Laporan harian, mingguan, bulanan, dan tahunan.",
+  },
+  {
+    icon: FileText,
+    value: "3",
+    label: "Format ekspor laporan",
+    detail: "Unduh sebagai CSV, Excel, atau PDF.",
+  },
+  {
+    icon: WifiOff,
+    value: "PWA",
+    label: "Bisa dipasang & dipakai offline",
+    detail: "Catat transaksi tanpa internet, sinkron otomatis.",
+  },
 ];
 
 type Feature = {
@@ -622,18 +647,36 @@ export default async function Home() {
           </Parallax>
         </section>
 
-        <section aria-label="Ringkasan kemampuan RiFinTrack" className="border-y border-border/70 bg-surface/60">
-          <ScrollReveal>
-            <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-4 px-4 py-6 sm:px-6 lg:grid-cols-4">
-              {FACTS.map((fact) => (
-                <div key={fact.label} className="flex flex-col gap-0.5">
-                  <span className="text-xl font-bold tabular-nums tracking-tight text-primary sm:text-2xl">
-                    {fact.value}
-                  </span>
-                  <span className="text-xs leading-relaxed text-text-secondary">
-                    {fact.label}
-                  </span>
-                </div>
+        <section
+          aria-label="Ringkasan kemampuan RiFinTrack"
+          className="border-y border-border/70 bg-surface/60"
+        >
+          <ScrollReveal delay={60}>
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 sm:py-10 lg:grid-cols-4">
+              {FACTS.map(({ icon: Icon, value, label, detail }, index) => (
+                <TiltCard key={label} className="card flex flex-col p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary/15">
+                      <Icon
+                        className="h-5 w-5"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="text-[11px] font-semibold tabular-nums tracking-[0.16em] text-text-muted">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <p className="mt-5 text-3xl font-bold leading-none tracking-tight text-text tabular-nums">
+                    {value}
+                  </p>
+                  <p className="mt-2.5 text-sm font-semibold text-text">
+                    {label}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                    {detail}
+                  </p>
+                </TiltCard>
               ))}
             </div>
           </ScrollReveal>
