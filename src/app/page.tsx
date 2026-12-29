@@ -430,19 +430,19 @@ export default async function Home() {
       </header>
 
       <main>
-        <section className="relative isolate mx-auto grid w-full max-w-6xl items-center gap-10 overflow-hidden px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-20">
+        <section className="relative isolate w-full overflow-hidden">
           <Parallax
             speed={0.16}
-            className="pointer-events-none absolute -left-24 top-6 -z-10"
+            className="pointer-events-none absolute -left-24 -top-24 -z-10"
           >
             <div
               aria-hidden="true"
-              className="h-72 w-72 rounded-full bg-primary-soft/60 blur-3xl"
+              className="h-80 w-80 rounded-full bg-primary-soft/60 blur-3xl"
             />
           </Parallax>
           <Parallax
             speed={-0.1}
-            className="pointer-events-none absolute -right-16 bottom-0 -z-10"
+            className="pointer-events-none absolute -bottom-16 -right-16 -z-10"
           >
             <div
               aria-hidden="true"
@@ -450,6 +450,7 @@ export default async function Home() {
             />
           </Parallax>
 
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pt-20">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
@@ -645,6 +646,7 @@ export default async function Home() {
             </div>
             </TiltCard>
           </Parallax>
+          </div>
         </section>
 
         <section
