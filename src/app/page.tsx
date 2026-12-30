@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ChartColumn,
-  ChevronDown,
   CircleCheck,
   ClipboardList,
   Download,
@@ -13,13 +12,15 @@ import {
   Lightbulb,
   PiggyBank,
   Repeat,
-  ShieldCheck,
   Tags,
   Target,
   Wallet,
   WifiOff,
   type LucideIcon,
 } from "lucide-react";
+import { DashboardPreview } from "@/components/landing/dashboard-preview";
+import { FaqAccordion } from "@/components/landing/faq-accordion";
+import { TrustGrid } from "@/components/landing/trust-grid";
 import { BackToTop } from "@/components/motion/back-to-top";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Parallax } from "@/components/motion/parallax";
@@ -254,78 +255,6 @@ const STEPS: Feature[] = [
   },
 ];
 
-const TRUST_POINTS: Feature[] = [
-  {
-    icon: ShieldCheck,
-    title: "Data terpisah per akun",
-    description:
-      "Data keuanganmu hanya bisa diakses dari akunmu sendiri dan tidak tercampur dengan pengguna lain.",
-  },
-  {
-    icon: Wallet,
-    title: "Saldo selalu konsisten",
-    description:
-      "Saldo rekening diperbarui otomatis setiap transaksi, termasuk koreksi saat transaksi dibatalkan.",
-  },
-  {
-    icon: WifiOff,
-    title: "Tetap jalan offline",
-    description:
-      "Saat internet terputus, transaksi disimpan di perangkat lalu terkirim otomatis ketika koneksi kembali.",
-  },
-  {
-    icon: Download,
-    title: "Bebas diunduh & dicadangkan",
-    description:
-      "Laporan tersedia dalam CSV, Excel, dan PDF. Seluruh data juga bisa dicadangkan ke satu file.",
-  },
-];
-
-const FAQ = [
-  {
-    question: "Apakah harus memasang aplikasi terlebih dahulu?",
-    answer:
-      "Tidak wajib. RiFinTrack bisa langsung dibuka lewat browser. Kamu juga bisa memasangnya di layar utama sebagai PWA agar terasa seperti aplikasi biasa.",
-  },
-  {
-    question: "Apakah data keuangan saya bisa dilihat pengguna lain?",
-    answer:
-      "Tidak. Semua data keuanganmu tersimpan di akunmu sendiri dan hanya bisa diakses setelah kamu masuk.",
-  },
-  {
-    question: "Apa bedanya anggaran dan tabungan?",
-    answer:
-      "Anggaran membantu membatasi pengeluaran per kategori pada bulan berjalan. Tabungan adalah tujuan jangka panjang dengan target nominal dan progres yang bisa dipantau.",
-  },
-  {
-    question: "Apakah saldo awal dihitung sebagai pemasukan?",
-    answer:
-      "Tidak. Saldo awal hanya memengaruhi saldo rekening dan tidak masuk hitungan pemasukan pada laporan.",
-  },
-  {
-    question: "Apakah bisa dipakai tanpa koneksi internet?",
-    answer:
-      "Bisa. RiFinTrack adalah PWA yang dapat dipasang di perangkat. Transaksi yang dicatat saat offline akan tersinkron otomatis setelah koneksi kembali.",
-  },
-  {
-    question: "Bagaimana cara memindahkan data ke perangkat lain?",
-    answer:
-      "Buka halaman Backup, unduh salinan data keuanganmu, lalu gunakan fitur pulihkan di perangkat tujuan. Data yang ada saat ini akan diganti dengan isi cadangan tersebut.",
-  },
-];
-
-const PREVIEW_BUDGETS = [
-  { label: "Makan & minum", percent: 68, bar: "w-[68%]", tone: "bg-primary" },
-  { label: "Transportasi", percent: 42, bar: "w-[42%]", tone: "bg-primary" },
-  { label: "Hiburan", percent: 86, bar: "w-[86%]", tone: "bg-warning" },
-];
-
-const PREVIEW_TRANSACTIONS = [
-  { label: "Gaji bulanan", meta: "Pemasukan · Bank", amount: "+Rp8.500.000", tone: "text-success-text" },
-  { label: "Belanja bulanan", meta: "Pengeluaran · Makan & minum", amount: "-Rp1.240.000", tone: "text-danger" },
-  { label: "Transfer ke tabungan", meta: "Transfer · Dompet digital", amount: "-Rp1.500.000", tone: "text-text-secondary" },
-];
-
 function SectionHeading({
   eyebrow,
   title,
@@ -530,121 +459,7 @@ export default async function Home() {
           </div>
 
           <Parallax speed={0.05}>
-            <TiltCard
-              role="img"
-              aria-label="Ilustrasi tampilan dashboard RiFinTrack berisi ringkasan saldo, pemasukan, pengeluaran, progres anggaran, dan transaksi terbaru."
-              className="card relative overflow-hidden p-5 sm:p-6"
-            >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary-soft/70 blur-2xl"
-            />
-            <div className="relative">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                    Contoh tampilan
-                  </p>
-                  <p className="mt-0.5 text-base font-semibold text-text">
-                    Ringkasan bulan ini
-                  </p>
-                </div>
-                <span className="rounded-full border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-text-secondary">
-                  Desember 2026
-                </span>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-border bg-surface p-3.5">
-                  <p className="text-[11px] font-medium text-text-muted">
-                    Total saldo
-                  </p>
-                  <p className="mt-1 text-lg font-bold tabular-nums text-text sm:text-xl">
-                    Rp24.850.000
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-3.5">
-                  <p className="text-[11px] font-medium text-text-muted">
-                    Tabungan
-                  </p>
-                  <p className="mt-1 text-lg font-bold tabular-nums text-text sm:text-xl">
-                    Rp9.500.000
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-3.5">
-                  <p className="text-[11px] font-medium text-text-muted">
-                    Pemasukan
-                  </p>
-                  <p className="mt-1 text-sm font-semibold tabular-nums text-success-text sm:text-base">
-                    +Rp8.500.000
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-3.5">
-                  <p className="text-[11px] font-medium text-text-muted">
-                    Pengeluaran
-                  </p>
-                  <p className="mt-1 text-sm font-semibold tabular-nums text-danger sm:text-base">
-                    -Rp4.320.000
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 rounded-xl border border-border bg-surface p-4">
-                <p className="text-xs font-semibold text-text">
-                  Anggaran bulan ini
-                </p>
-                <ul className="mt-3 space-y-3">
-                  {PREVIEW_BUDGETS.map((item) => (
-                    <li key={item.label}>
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="text-text-secondary">{item.label}</span>
-                        <span className="font-semibold tabular-nums text-text">
-                          {item.percent}%
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted">
-                        <div
-                          className={`h-full rounded-full ${item.bar} ${item.tone}`}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-4 rounded-xl border border-border bg-surface p-4">
-                <p className="text-xs font-semibold text-text">
-                  Transaksi terbaru
-                </p>
-                <ul className="mt-2 divide-y divide-border">
-                  {PREVIEW_TRANSACTIONS.map((item) => (
-                    <li
-                      key={item.label}
-                      className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-text">
-                          {item.label}
-                        </p>
-                        <p className="truncate text-[11px] text-text-muted">
-                          {item.meta}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 text-xs font-semibold tabular-nums ${item.tone}`}
-                      >
-                        {item.amount}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <p className="mt-3 text-center text-[11px] text-text-muted">
-                Ilustrasi tampilan dashboard RiFinTrack
-              </p>
-            </div>
-            </TiltCard>
+            <DashboardPreview />
           </Parallax>
           </div>
         </section>
@@ -818,63 +633,59 @@ export default async function Home() {
             description="RiFinTrack dirancang agar datamu rapi, aman, dan tetap bisa kamu akses kapan pun dibutuhkan."
           />
 
-          <ScrollReveal delay={80}>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {TRUST_POINTS.map(({ icon: Icon, title, description }) => (
-                <SpotlightCard
-                  key={title}
-                  className="card flex items-start gap-4 p-5"
-                >
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <Icon
-                      className="h-5 w-5"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-semibold text-text">{title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-                      {description}
-                    </p>
-                  </div>
-                </SpotlightCard>
-              ))}
-            </div>
-          </ScrollReveal>
+          <TrustGrid />
         </section>
 
         <section
           id="faq"
           className="mx-auto w-full max-w-6xl scroll-mt-28 px-4 pb-14 sm:px-6 sm:pb-20"
         >
-          <SectionHeading
-            eyebrow="FAQ"
-            title="Pertanyaan yang sering muncul"
-            description="Belum menemukan jawaban yang kamu cari? Daftar dan jelajahi sendiri seluruh layanan RiFinTrack."
-          />
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-10">
+            <div className="lg:sticky lg:top-24">
+              <SectionHeading
+                eyebrow="FAQ"
+                title="Pertanyaan yang sering muncul"
+                description="Belum menemukan jawaban yang kamu cari? Daftar dan jelajahi sendiri seluruh layanan RiFinTrack."
+              />
 
-          <ScrollReveal delay={80}>
-            <div className="mt-8 space-y-2.5">
-              {FAQ.map((item) => (
-                <details
-                  key={item.question}
-                  className="group rounded-xl border border-border bg-surface px-4 py-3 shadow-card open:border-border-strong sm:px-5"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-text [&::-webkit-details-marker]:hidden">
-                    {item.question}
-                    <ChevronDown
-                      className="h-4 w-4 shrink-0 text-text-muted transition group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
-                    {item.answer}
-                  </p>
-                </details>
-              ))}
+              <ScrollReveal delay={100}>
+                <div className="card card-hover mt-6 p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                      <Lightbulb
+                        className="h-5 w-5"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-text">
+                        Masih ingin tahu lebih banyak?
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                        Coba langsung seluruh layanan RiFinTrack dan lihat
+                        bagaimana data keuanganmu tersusun rapi.
+                      </p>
+                      <Link
+                        href={session ? "/dashboard" : "/register"}
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition hover:text-primary-hover"
+                      >
+                        {session ? "Buka dashboard" : "Mulai sekarang"}
+                        <ArrowRight
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </ScrollReveal>
             </div>
-          </ScrollReveal>
+
+            <ScrollReveal delay={80}>
+              <FaqAccordion />
+            </ScrollReveal>
+          </div>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
