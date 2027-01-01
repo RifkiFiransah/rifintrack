@@ -1467,9 +1467,9 @@ export function DemoApp({
 
   return (
     <div
-      className={`relative flex min-h-[27rem] w-full bg-background ${
-        isMobile ? "flex-col" : "flex-row"
-      }`}
+      className={`relative flex w-full bg-background ${
+        isMobile ? "min-h-[27rem]" : "h-full min-h-0"
+      } ${isMobile ? "flex-col" : "flex-row"}`}
     >
       {toast ? (
         <div
@@ -1507,7 +1507,7 @@ export function DemoApp({
 
           <nav
             aria-label="Navigasi demo"
-            className="flex-1 overflow-y-auto px-1.5 py-2"
+            className="demo-scroll min-h-0 flex-1 overflow-y-auto px-1.5 py-2"
           >
             <p className="px-1.5 pb-1.5 text-[8px] font-semibold uppercase tracking-[0.18em] text-text-muted">
               Menu
@@ -1557,7 +1557,13 @@ export function DemoApp({
       ) : null}
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex-1 p-3">
+        <div
+          className={`flex-1 p-3 ${
+            !isMobile
+              ? "demo-scroll min-h-0 overflow-y-auto overscroll-contain"
+              : ""
+          }`}
+        >
           {view === "add-transaction" ? (
             <TransactionForm
               onCancel={() => setView("browse")}

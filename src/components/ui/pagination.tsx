@@ -48,7 +48,7 @@ export function Pagination({
 
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs text-text-secondary ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-text-secondary sm:px-5 ${className}`}
     >
       <span>
         Menampilkan {from}–{to} dari {total}

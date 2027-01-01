@@ -35,7 +35,7 @@ export function TransactionBudgetCard({ budget }: { budget: BudgetView | null })
   const visibleItems = budget.items.filter((item) => item.share < 1);
 
   return (
-    <section aria-label="Ringkasan anggaran bulan ini" className="card p-5">
+    <section aria-label="Ringkasan anggaran bulan ini" className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">

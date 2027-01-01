@@ -258,7 +258,7 @@ export function TransactionManager({
   const pagination = usePagination(sortedTransactions, 10);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <form
         onSubmit={handleCreate}
         className="form-card self-start"
@@ -396,7 +396,7 @@ export function TransactionManager({
         </Button>
       </form>
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <form
           action="/transactions"
           method="get"
@@ -413,7 +413,7 @@ export function TransactionManager({
               onChange={(event) =>
                 setPeriodMode(event.target.value as DateFilterMode)
               }
-              className="w-44"
+              className="sm:w-44"
             >
               {DATE_FILTER_MODES.map((mode) => (
                 <option key={mode} value={mode}>
@@ -434,7 +434,7 @@ export function TransactionManager({
                   name="from"
                   type="date"
                   defaultValue={dateFilter.from ?? ""}
-                  className="w-44"
+                  className="sm:w-44"
                 />
               </div>
               <div className="space-y-1.5">
@@ -446,7 +446,7 @@ export function TransactionManager({
                   name="to"
                   type="date"
                   defaultValue={dateFilter.to ?? ""}
-                  className="w-44"
+                  className="sm:w-44"
                 />
               </div>
             </>
@@ -471,7 +471,7 @@ export function TransactionManager({
                   max={2100}
                   step={1}
                   defaultValue={dateFilterInputValue(dateFilter)}
-                  className="w-44"
+                  className="sm:w-44"
                 />
               ) : (
                 <Input
@@ -479,7 +479,7 @@ export function TransactionManager({
                   name="date"
                   type={periodMode === "MONTH" ? "month" : "date"}
                   defaultValue={dateFilterInputValue(dateFilter)}
-                  className="w-44"
+                  className="sm:w-44"
                 />
               )}
             </div>
@@ -490,18 +490,18 @@ export function TransactionManager({
           </Button>
         </form>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari transaksi..."
             aria-label="Cari transaksi"
+            className="sm:col-span-2"
           />
           <Select
             value={filterCategory}
             onChange={(event) => setFilterCategory(event.target.value)}
             aria-label="Filter kategori"
-            className="sm:w-48"
           >
             <option value="ALL">Semua kategori</option>
             <optgroup label="Pemasukan">
@@ -529,7 +529,6 @@ export function TransactionManager({
               setFilterAccountType(event.target.value as "ALL" | AccountType)
             }
             aria-label="Filter kategori rekening"
-            className="sm:w-44"
           >
             <option value="ALL">Semua kategori rekening</option>
             {(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map((value) => (
@@ -542,7 +541,6 @@ export function TransactionManager({
             value={filterType}
             onChange={(event) => setFilterType(event.target.value as FilterType)}
             aria-label="Filter tipe"
-            className="sm:w-48"
           >
             <option value="ALL">Semua tipe</option>
             <option value="INCOME">Pemasukan</option>
@@ -551,12 +549,12 @@ export function TransactionManager({
           </Select>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
           <div className="card px-4 py-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Pemasukan
             </p>
-            <p className="mt-1 truncate text-base font-bold text-success-text">
+            <p className="mt-1 truncate text-sm font-bold text-success-text sm:text-base">
               {formatRupiah(totals.income)}
             </p>
           </div>
@@ -564,16 +562,16 @@ export function TransactionManager({
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Pengeluaran
             </p>
-            <p className="mt-1 truncate text-base font-bold text-danger">
+            <p className="mt-1 truncate text-sm font-bold text-danger sm:text-base">
               {formatRupiah(totals.expense)}
             </p>
           </div>
-          <div className="card px-4 py-3">
+          <div className="card col-span-2 px-4 py-3 sm:col-span-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Selisih
             </p>
             <p
-              className={`mt-1 truncate text-base font-bold ${
+              className={`mt-1 truncate text-sm font-bold sm:text-base ${
                 netTotal > 0
                   ? "text-success-text"
                   : netTotal < 0
@@ -587,7 +585,7 @@ export function TransactionManager({
         </div>
 
         <div className="card">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
             <div>
               <h2 className="text-sm font-semibold text-text">Riwayat transaksi</h2>
               <p className="mt-0.5 text-xs text-text-secondary">
@@ -602,7 +600,7 @@ export function TransactionManager({
             />
           </div>
           {filtered.length === 0 ? (
-            <p className="px-6 py-8 text-sm text-text-secondary">
+            <p className="px-4 py-8 text-sm text-text-secondary sm:px-6">
               Tidak ada transaksi yang cocok.
             </p>
           ) : (
@@ -627,7 +625,7 @@ export function TransactionManager({
                 return (
                   <li
                     key={transaction.id}
-                    className={`flex items-center justify-between gap-4 px-6 py-3 ${
+                    className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 ${
                       transaction.status === "VOIDED" ? "opacity-60" : ""
                     }`}
                   >
@@ -644,11 +642,11 @@ export function TransactionManager({
                           <Badge tone="warning">Void</Badge>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 text-xs text-text-secondary">
+                      <p className="mt-0.5 break-words text-xs text-text-secondary">
                         {formatDate(transaction.transactionDate)} • {meta}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-end gap-3">
                       <span
                         className={`whitespace-nowrap text-sm font-semibold ${
                           transaction.type === "INCOME"

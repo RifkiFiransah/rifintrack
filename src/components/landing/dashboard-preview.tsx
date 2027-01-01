@@ -5,6 +5,7 @@ import {
   Monitor,
   Smartphone,
   Tablet,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -90,58 +91,145 @@ export function DashboardPreview() {
           }`}
         >
           <div
-            className={`border border-border-strong bg-surface-muted p-2 shadow-card ${
-              isMobile ? "rounded-[1.9rem]" : "rounded-2xl"
-            }`}
+            className={
+              isMobile
+                ? "relative rounded-[2.1rem] border border-border-strong bg-surface-muted p-1.5 shadow-card"
+                : device === "tablet"
+                  ? "relative rounded-[2rem] border border-border-strong bg-surface-muted p-3 pb-2.5 shadow-card"
+                  : "relative rounded-2xl border border-border-strong bg-surface-muted p-2 pb-1.5 shadow-card"
+            }
           >
-            {isMobile ? (
-              <div className="flex items-center justify-between px-3 pb-1.5 pt-0.5 text-[9px] font-semibold text-text-muted">
-                <span>09:41</span>
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-10 rounded-full bg-border-strong"
-                />
-                <span className="inline-flex items-center gap-1">
+            <div
+              className={
+                isMobile
+                  ? "flex items-center justify-between px-3 pb-1.5 pt-0.5 text-[9px] font-semibold text-text-muted"
+                  : device === "tablet"
+                    ? "grid grid-cols-3 items-center pb-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-text-muted"
+                    : "pb-2"
+              }
+            >
+              {isMobile ? (
+                <>
+                  <span>09:41</span>
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-success"
+                    className="h-4 w-14 rounded-full bg-text"
                   />
-                  Demo
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-1 pb-2">
-                <span className="flex gap-1" aria-hidden="true">
-                  <span className="h-2 w-2 rounded-full bg-border-strong" />
-                  <span className="h-2 w-2 rounded-full bg-border-strong" />
-                  <span className="h-2 w-2 rounded-full bg-border-strong" />
-                </span>
-                <span className="flex-1 truncate rounded-lg border border-border bg-surface px-2 py-0.5 text-center text-[10px] text-text-muted">
-                  rifintrack.app/{page}
-                </span>
-                {device === "tablet" ? (
-                  <Tablet
-                    className="h-3.5 w-3.5 text-text-muted"
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-end gap-[1.5px]"
+                    >
+                      <span className="h-1 w-[2px] rounded-sm bg-text-muted" />
+                      <span className="h-1.5 w-[2px] rounded-sm bg-text-muted" />
+                      <span className="h-2 w-[2px] rounded-sm bg-text-muted" />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-2.5 w-4 items-center rounded-[3px] border border-border-strong p-px"
+                    >
+                      <span className="h-full w-3/4 rounded-[1px] bg-text-muted" />
+                    </span>
+                  </span>
+                </>
+              ) : device === "tablet" ? (
+                <>
+                  <span aria-hidden="true" />
+                  <span
                     aria-hidden="true"
+                    className="mx-auto h-1.5 w-1.5 rounded-full bg-border-strong"
                   />
-                ) : null}
-              </div>
-            )}
+                  <span className="text-right tabular-nums">810 × 1080</span>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-center pb-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-border-strong"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="flex gap-1" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-border-strong" />
+                      <span className="h-2 w-2 rounded-full bg-border-strong" />
+                      <span className="h-2 w-2 rounded-full bg-border-strong" />
+                    </span>
+                    <span className="flex-1 truncate rounded-lg border border-border bg-surface px-2 py-0.5 text-center text-[10px] text-text-muted">
+                      rifintrack.app/{page}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
 
             <div
-              className={`overflow-hidden border border-border bg-background ${
-                isMobile ? "rounded-[1.35rem]" : "rounded-xl"
+              className={`flex overflow-hidden border border-border bg-background ${
+                isMobile
+                  ? "rounded-[1.5rem]"
+                  : device === "tablet"
+                    ? "aspect-[3/4] rounded-[1.15rem]"
+                    : "aspect-video rounded-lg"
               }`}
             >
               <DemoApp device={device} page={page} onPageChange={setPage} />
             </div>
 
-            {isMobile ? (
-              <div
-                aria-hidden="true"
-                className="mx-auto mb-0.5 mt-1.5 h-1 w-16 rounded-full bg-border-strong"
-              />
-            ) : null}
+            <div
+              className={
+                isMobile
+                  ? "flex justify-center pt-1.5"
+                  : device === "tablet"
+                    ? "flex justify-center pt-2"
+                    : "flex items-center justify-between gap-2 px-1.5 pt-1.5 text-[8px] font-semibold uppercase tracking-[0.16em] text-text-muted"
+              }
+            >
+              {device === "desktop" ? (
+                <>
+                  <span className="inline-flex items-center gap-1">
+                    <Wallet className="h-2.5 w-2.5" aria-hidden="true" />
+                    RiFinTrack
+                  </span>
+                  <span className="tabular-nums">1920 × 1080</span>
+                </>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={`rounded-full bg-border-strong ${
+                    isMobile ? "h-1 w-16" : "h-1 w-14"
+                  }`}
+                />
+              )}
+            </div>
+
+            <span
+              aria-hidden="true"
+              className={
+                isMobile
+                  ? "absolute -left-[3px] top-24 h-8 w-[3px] rounded-l-md bg-border-strong"
+                  : "hidden"
+              }
+            />
+            <span
+              aria-hidden="true"
+              className={
+                isMobile
+                  ? "absolute -right-[3px] top-28 h-10 w-[3px] rounded-r-md bg-border-strong"
+                  : "hidden"
+              }
+            />
+          </div>
+
+          <div
+            aria-hidden="true"
+            className={
+              device === "desktop"
+                ? "flex flex-col items-center"
+                : "hidden"
+            }
+          >
+            <div className="h-4 w-12 border-x border-border-strong bg-surface-muted" />
+            <div className="h-1.5 w-32 rounded-full bg-border-strong shadow-card" />
           </div>
         </div>
 

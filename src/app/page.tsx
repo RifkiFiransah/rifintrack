@@ -469,32 +469,49 @@ export default async function Home() {
           className="border-y border-border/70 bg-surface/60"
         >
           <ScrollReveal delay={60}>
-            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 sm:py-10 lg:grid-cols-4">
-              {FACTS.map(({ icon: Icon, value, label, detail }, index) => (
-                <TiltCard key={label} className="card flex flex-col p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary/15">
-                      <Icon
-                        className="h-5 w-5"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span className="text-[11px] font-semibold tabular-nums tracking-[0.16em] text-text-muted">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <p className="mt-5 text-3xl font-bold leading-none tracking-tight text-text tabular-nums">
-                    {value}
-                  </p>
-                  <p className="mt-2.5 text-sm font-semibold text-text">
-                    {label}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                    {detail}
-                  </p>
-                </TiltCard>
-              ))}
+            <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+              <div className="facts-marquee">
+                <div className="facts-track">
+                  {[0, 1].map((copy) => (
+                    <div
+                      key={copy}
+                      aria-hidden={copy === 1 ? "true" : undefined}
+                      className="facts-group flex shrink-0 gap-4 pr-4"
+                    >
+                      {FACTS.map(
+                        ({ icon: Icon, value, label, detail }, index) => (
+                          <TiltCard
+                            key={`${copy}-${label}`}
+                            className="card flex w-[17rem] shrink-0 flex-col p-5"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary/15">
+                                <Icon
+                                  className="h-5 w-5"
+                                  strokeWidth={1.8}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <span className="text-[11px] font-semibold tabular-nums tracking-[0.16em] text-text-muted">
+                                {String(index + 1).padStart(2, "0")}
+                              </span>
+                            </div>
+                            <p className="mt-5 text-3xl font-bold leading-none tracking-tight text-text tabular-nums">
+                              {value}
+                            </p>
+                            <p className="mt-2.5 text-sm font-semibold text-text">
+                              {label}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                              {detail}
+                            </p>
+                          </TiltCard>
+                        ),
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </ScrollReveal>
         </section>

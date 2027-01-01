@@ -18,7 +18,7 @@ export function TransactionAccountBalances({
   const total = active.reduce((sum, account) => sum + account.balance, 0);
 
   return (
-    <section aria-label="Saldo rekening" className="card p-5">
+    <section aria-label="Saldo rekening" className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
